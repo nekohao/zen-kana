@@ -13,11 +13,11 @@ try{
  const createId=crypto.randomUUID(),payload={type:'dishes',note:'撤回后不保留这段文字'};
  let self=await write('guest','create',payload,createId);
  const pending=await write('admin','create',{type:'dishes'});
- check((await rpc('admin','points_notifications_get_todos')).items.map(t=>t.id),['family:'+self.id]);
- check((await rpc('guest','points_notifications_get_todos')).items.map(t=>t.id),['family:'+pending.id]);
+ check((await rpc('admin','points_notifications_get_todos')).items.map(t=>t.id),[],'retired family reviews hidden');
+ check((await rpc('guest','points_notifications_get_todos')).items.map(t=>t.id),[],'retired family tasks hidden');
  const notice=(await rpc('admin','points_notifications_get')).items.find(n=>n.body.includes('等你验收'));
  await rpc('admin','points_notifications_ack',{p_ids:[notice.id],p_read:true});
- check((await rpc('admin','points_notifications_get_todos')).total,1,'reading does not handle todo');
+ check((await rpc('admin','points_notifications_get_todos')).total,0,'reading does not resurrect retired todos');
  const before=await balance(),logs=await count('score_logs'),op=crypto.randomUUID();
  const cancel={id:self.id,version:self.version},removed=await write('guest','cancel',cancel,op);
  check(removed,{id:self.id,removed:true});
@@ -34,7 +34,7 @@ try{
  const stale=self.version;
  self=await write('admin','review',{id:self.id,version:self.version,qualified:false,comment:'需返工'});
  await reject(()=>write('guest','cancel',{id:self.id,version:stale}),'40001');
- check((await rpc('guest','points_notifications_get_todos')).items.find(t=>t.id==='family:'+self.id).status,'需返工');
+ check((await rpc('guest','points_notifications_get_todos')).items,[],'rework is not a world task');
  await write('guest','cancel',{id:self.id,version:self.version});
  check(await count('points_family_tasks','id='+self.id),0,'rework withdrawn');
  self=await write('guest','create',{type:'dishes'});
@@ -44,9 +44,10 @@ try{
  await db.query("UPDATE points_family_events SET action='imported' WHERE task_id=$1",[imported.id]);
  await reject(()=>write('guest','cancel',{id:imported.id,version:imported.version}),'42501');
  for(let i=0;i<65;i++)await db.query("INSERT INTO points_family_tasks(member_id,type_code,title,points,origin,status,updated_at) VALUES(1,'dishes',$1,1,'guest','review','2026-10-13 00:00:00+00')",['分页家事 '+i]);
- await db.exec("INSERT INTO points_withdrawals(amount,cash_before,cash_after) VALUES(30,30,0);");
+ await db.exec("INSERT INTO points_withdrawals(amount,cash_before,cash_after,requested_at) SELECT 30,30,0,now() FROM generate_series(1,65);");
  const ids=[];let cursor=null,first,total;
  do{const page=await rpc('admin','points_notifications_get_todos',{p_before:cursor});first??=page;total=page.total;ids.push(...page.items.map(t=>t.id));cursor=page.more?page.cursor:null;}while(cursor);
+ check(total,65,'only withdrawal requests counted');
  check(first.items.length,30,'first page size');check(ids.length,total,'reads all >50 todos');check(new Set(ids).size,total,'no repeats on tied timestamps');
  check(first.items.some(t=>t.route==='withdrawals'&&t.target),true,'withdrawal target');
  check(first.items.some(t=>t.route==='services'),false,'retired services absent');

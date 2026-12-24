@@ -17,8 +17,8 @@
   window.supabase={createClient:()=>db};
   (()=>{
     const tag=document.createElement('div');tag.className='preview-label';
-    tag.style.cssText='position:fixed;z-index:30000;top:0;left:0;right:0;background:#faf7f2;color:#937958;font:10px/20px system-ui;text-align:center';
-    tag.innerHTML=`本地体验 · ${role==='admin'?'哥哥':'宝宝'} · 数据为演示数据　<a href="?role=${role==='admin'?'guest':'admin'}" style="color:inherit">切换身份</a>`;
+    tag.style.cssText='position:fixed;z-index:30000;top:0;left:0;right:0;background:#faf7f2;color:#705d4b;font:10px/13px system-ui;text-align:center';
+    tag.innerHTML=`本地体验 · ${role==='admin'?'哥哥':'宝宝'} · 数据为演示数据　<a href="?demo=1&role=${role==='admin'?'guest':'admin'}" style="color:inherit">切换身份</a>`;
     document.body.append(tag);
   })();
 })();

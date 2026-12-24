@@ -85,15 +85,6 @@ if(window.PointsStartup.canStart()){try{
         adminInventoryLayer: $("#adminInventoryLayer"),
         adminInventoryList: $("#adminInventoryList"),
         adminInventoryCloseBtn: $("#adminInventoryCloseBtn"),
-        adminInventoryAdjustLayer: $("#adminInventoryAdjustLayer"),
-        adminInventoryAdjustIcon: $("#adminInventoryAdjustIcon"),
-        adminInventoryAdjustTitle: $("#adminInventoryAdjustTitle"),
-        adminInventoryAdjustMessage: $("#adminInventoryAdjustMessage"),
-        adminInventoryAdjustValue: $("#adminInventoryAdjustValue"),
-        adminInventoryMinusBtn: $("#adminInventoryMinusBtn"),
-        adminInventoryPlusBtn: $("#adminInventoryPlusBtn"),
-        adminInventoryAdjustConfirmBtn: $("#adminInventoryAdjustConfirmBtn"),
-        adminInventoryAdjustCancelBtn: $("#adminInventoryAdjustCancelBtn"),
         openWheelProbabilityBtn: $("#openWheelProbabilityBtn"),
         openWheelProbabilityHistoryBtn: $("#openWheelProbabilityHistoryBtn"),
         wheelProbabilityLayer: $("#wheelProbabilityLayer"),
@@ -167,36 +158,17 @@ if(window.PointsStartup.canStart()){try{
         shopWeeklyGiftLayer: $("#shopWeeklyGiftLayer"),
         shopWeeklyGiftConfirmBtn: $("#shopWeeklyGiftConfirmBtn"),
         shopWeeklyGiftCancelBtn: $("#shopWeeklyGiftCancelBtn"),
-        shopMysteryOpenLayer: $("#shopMysteryOpenLayer"),
-        shopMysteryOpenCover: $("#shopMysteryOpenCover"),
-        shopMysteryOpenTitle: $("#shopMysteryOpenTitle"),
-        shopMysteryOpenMessage: $("#shopMysteryOpenMessage"),
-        shopMysteryOpenConfirmBtn: $("#shopMysteryOpenConfirmBtn"),
-        shopMysteryOpenCancelBtn: $("#shopMysteryOpenCancelBtn"),
-        adminGrantNoticeLayer: $("#adminGrantNoticeLayer"),
-        adminGrantNoticeList: $("#adminGrantNoticeList"),
-        adminGrantNoticeOpenBagBtn: $("#adminGrantNoticeOpenBagBtn"),
-        adminGrantNoticeDoneBtn: $("#adminGrantNoticeDoneBtn"),
         shopRevealLayer: $("#shopRevealLayer"),
         shopRevealPrize: $("#shopRevealPrize"),
         shopRevealDoneBtn: $("#shopRevealDoneBtn"),
         wheelItemNotice: $("#wheelItemNotice"),
         wheelItemNoticeTitle: $("#wheelItemNoticeTitle"),
         wheelItemNoticeMeta: $("#wheelItemNoticeMeta"),
-        wheelChallengeProgress: $("#wheelChallengeProgress"),
-        wheelChallengeProgressText: $("#wheelChallengeProgressText"),
-        wheelChallengeHitText: $("#wheelChallengeHitText"),
-        wheelChallengeFoot: $("#wheelChallengeFoot"),
         wheelToolLayer: $("#wheelToolLayer"),
         wheelToolTitle: $("#wheelToolTitle"),
         wheelToolMessage: $("#wheelToolMessage"),
-        wheelToolActiveBuff: $("#wheelToolActiveBuff"),
         wheelToolList: $("#wheelToolList"),
-        wheelToolWarning: $("#wheelToolWarning"),
-        wheelWishSelector: $("#wheelWishSelector"),
-        wheelWishGrid: $("#wheelWishGrid"),
         wheelToolConfirmBtn: $("#wheelToolConfirmBtn"),
-        wheelToolBareBtn: $("#wheelToolBareBtn"),
         wheelToolCancelBtn: $("#wheelToolCancelBtn"),
         wheelDecisionLayer: $("#wheelDecisionLayer"),
         wheelDecisionIcon: $("#wheelDecisionIcon"),
@@ -224,12 +196,6 @@ if(window.PointsStartup.canStart()){try{
         wheelResultTitle: $("#wheelResultTitle"),
         wheelResultPrize: $("#wheelResultPrize"),
         wheelResultMessage: $("#wheelResultMessage"),
-        wheelDoubleResult: $("#wheelDoubleResult"),
-        wheelDoubleCardA: $("#wheelDoubleCardA"),
-        wheelDoubleCardB: $("#wheelDoubleCardB"),
-        wheelDoublePrizeA: $("#wheelDoublePrizeA"),
-        wheelDoublePrizeB: $("#wheelDoublePrizeB"),
-        wheelDoubleChoice: $("#wheelDoubleChoice"),
         wheelResultDoneBtn: $("#wheelResultDoneBtn"),
         wheelResultExtra: $("#wheelResultExtra"),
         wheelWithdrawLayer: $("#wheelWithdrawLayer"),
@@ -273,36 +239,9 @@ if(window.PointsStartup.canStart()){try{
         wheelAdminConfig: null,
         wheelProbabilitySelectedAmount: 10,
         wheelProbabilityHistory: [],
-        shopAvailable: null,
         shopView: "products",
-        shopSelectedCode: null,
-        shopMysteryOpenCode: null,
-        shopInventory: { shield30:0, upgrade:0, double_pick:0, lucky100:0, restart:0, wish:0, triple_challenge:0, no10:0, return10:0, heartbeat:0, mystery_box:0, free_mystery_box:0 },
-        shopWeekly: {},
-        shopWeeklyFeature: null,
-        adminInventory: {},
-        adminInventorySelectedCode: null,
-        adminInventoryOriginalQty: 0,
-        adminInventoryDraftQty: 0,
-        unseenAdminGrants: [],
-        shopFeaturedIndex: 0,
-        shopEquipped: null,
-        shopEquippedParam: null,
-        shopLuckyRemaining: 0,
-        shopChallengeActive: false,
-        shopChallengeSpinsDone: 0,
-        shopChallengeHits: 0,
-        shopPendingSpin: null,
-        shopLoadedAt: 0,
-        wheelToolPromptMode: null,
-        wheelToolSelectedCode: null,
-        wheelToolWishTarget: 100,
-        wheelToolUsePotion: false,
-        wheelToolUseChallenge: false,
         wheelVisualProbabilities: null,
         wheelVisualSegments: null,
-        wheelVisualProfileKey: "base",
-        wheelVisualRestorePending: false,
         updatedAt: null,
         session: null,
         isAdmin: false,
@@ -427,14 +366,8 @@ if(window.PointsStartup.canStart()){try{
         if (!sheet) return;
         const viewportHeight = Math.round(window.visualViewport?.height || window.innerHeight || document.documentElement.clientHeight || 0);
         const maxHeight = Math.max(250, Math.min(viewportHeight - 120, Math.round(viewportHeight * 0.72)));
-        sheet.style.height = "auto";
-        sheet.style.maxHeight = "none";
-        sheet.style.overflowY = "visible";
-        const naturalHeight = Math.ceil(sheet.scrollHeight);
-        const targetHeight = Math.min(naturalHeight, maxHeight);
-        sheet.style.height = `${targetHeight}px`;
+        // CSS sizes the content without dismantling the live scroll container.
         sheet.style.maxHeight = `${maxHeight}px`;
-        sheet.style.overflowY = naturalHeight > maxHeight ? "auto" : "hidden";
       }
 
       let settingsFitRaf = 0;
@@ -456,7 +389,7 @@ if(window.PointsStartup.canStart()){try{
       function closeAllLayers() {
         [
           document.getElementById('pointsMessagesLayer'), els.settingsLayer, els.versionInfoLayer, els.releaseNotesLayer, els.loginLayer,
-          els.changeLayer, els.redeemLayer, els.shopItemLayer, els.shopRevealLayer, els.wheelToolLayer, els.wheelDecisionLayer, els.wheelPreviewLayer, els.wheelResultLayer,
+          els.adminInventoryLayer, els.shopWeeklyGiftLayer, els.changeLayer, els.redeemLayer, els.shopItemLayer, els.shopRevealLayer, els.wheelToolLayer, els.wheelDecisionLayer, els.wheelPreviewLayer, els.wheelResultLayer,
           els.wheelWithdrawLayer, els.settleWithdrawalLayer,
           els.wheelProbabilityLayer, els.wheelProbabilityHistoryLayer
         ].filter(Boolean).forEach(layer => setLayer(layer, false));
@@ -516,7 +449,6 @@ if(window.PointsStartup.canStart()){try{
         }
 
         renderPrimaryMetric();
-        if (state.isAdmin) void loadAdminInventory({silent:true});
         if (state.overviewMode !== "closed") renderWheelOverview();
         if (els.settingsLayer.classList.contains("open")) queueSettingsFit();
       }
@@ -558,7 +490,7 @@ if(window.PointsStartup.canStart()){try{
               ? `₊˚🎠 幸运大转盘准备好啦 ♡ 还有 ${chances} 次正式机会`
               : "₊˚🎠 幸运大转盘在等宝宝来转一转 ♡";
             secondary.textContent = chances > 0
-              ? `当前可提现余额 ¥${cash} · 也可以去积分商城挑选幸运道具 ✨`
+              ? `当前可提现余额 ¥${cash} · 商城每周可领盲盒 ✨`
               : `当前可提现余额 ¥${cash} · 没有正式机会也可以先试玩哦 ♡`;
           }
           els.wheelActions.setAttribute("aria-hidden", "false");
@@ -569,8 +501,8 @@ if(window.PointsStartup.canStart()){try{
             ? `₊˚🧁 游客当前 ${score} 分 ♡`
             : `₊˚🧁 现在已经 ${score} 分了哦 ♡`;
           secondary.textContent = redeemable > 0
-            ? `积分商城已开放 · 当前积分足够兑换 ${redeemable} 份基础奖励 ✦`
-            : `积分商城有 2 分起的小道具 · 慢慢攒也可以换幸运 ✦`;
+            ? `积分商城已开放 · 当前积分足够兑换 ${redeemable} 次转盘机会 ✦`
+            : `每 10 分可兑换一次转盘机会 · 慢慢攒也可以换幸运 ✦`;
           els.wheelActions.setAttribute("aria-hidden", "true");
         }
 
@@ -596,54 +528,58 @@ if(window.PointsStartup.canStart()){try{
         }
       }
 
+      const worldApp = document.getElementById("pointsApp");
+      const reducedMetricMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      let metricTransition = null;
+      let requestedMetric = state.activeMetric;
+      let refreshFatMetric = null;
 
-      let metricSwitchTimer = 0;
-      let metricSwitchInTimer = 0;
-      let metricSwitchToken = 0;
-
-      function previewMetricSwitch(nextMetric) {
-        const wheel = nextMetric === "wheel";
-        els.metricSwitch.classList.remove("gift-active");
-        els.metricSwitch.classList.toggle("wheel-active", wheel);
-        els.metricSwitch.querySelectorAll("[data-metric]").forEach(btn => {
-          const active = btn.dataset.metric === nextMetric;
-          btn.classList.toggle("active", active);
-          btn.setAttribute("aria-selected", String(active));
-        });
+      function applyMetric(nextMetric) {
+        state.activeMetric = nextMetric;
+        worldApp.dataset.uiTheme = nextMetric;
+        renderPrimaryMetric();
+        renderOverviewContentMode();
+        if (nextMetric === "fat") void refreshFatMetric({silent:false});
       }
 
       function switchMetric(nextMetric) {
-        if (!["score", "wheel"].includes(nextMetric)) return;
-        if (nextMetric === state.activeMetric && !els.home?.classList.contains("metric-fading-out")) return;
+        if (!["score", "wheel", "fat"].includes(nextMetric) || nextMetric === requestedMetric) return;
+        if (nextMetric === "fat" && !refreshFatMetric) return;
         if (state.wheelSpinning || state.wheelRequestInFlight) {
           showToast("🎠 转盘还在转呀，等它停稳一下 ♡");
           return;
         }
 
-        const token = ++metricSwitchToken;
-        clearTimeout(metricSwitchTimer);
-        clearTimeout(metricSwitchInTimer);
-        const home = els.home;
-        home?.classList.remove("metric-switching", "metric-to-score", "metric-fading-in", "metric-fading-out");
-        previewMetricSwitch(nextMetric);
-        void home?.offsetWidth;
-        home?.classList.add("metric-fading-out");
+        requestedMetric = nextMetric;
+        metricTransition?.skipTransition();
+        if (nextMetric === state.activeMetric) return;
+        const animate = !reducedMetricMotion.matches && !document.hidden &&
+          state.overviewMode === "closed";
+        if (!animate || !document.startViewTransition) {
+          applyMetric(nextMetric);
+          return;
+        }
 
-        metricSwitchTimer = window.setTimeout(() => {
-          if (token !== metricSwitchToken) return;
-          state.activeMetric = nextMetric;
-          renderPrimaryMetric({ animate: false });
-          renderOverviewContentMode();
-          home?.classList.remove("metric-fading-out");
-          void home?.offsetWidth;
-          home?.classList.add("metric-fading-in");
-          metricSwitchInTimer = window.setTimeout(() => {
-            if (token !== metricSwitchToken) return;
-            home?.classList.remove("metric-fading-in");
-          }, 300);
-        }, 155);
+        document.documentElement.classList.add("world-metric-transition");
+        const transition = document.startViewTransition(() => {
+          // A skipped transition still runs its callback.
+          if (requestedMetric === nextMetric) applyMetric(nextMetric);
+        });
+        metricTransition = transition;
+        transition.ready.catch(() => {});
+        transition.finished.finally(() => {
+          if (metricTransition !== transition) return;
+          metricTransition = null;
+          document.documentElement.classList.remove("world-metric-transition");
+        }).catch(() => {});
       }
 
+      reducedMetricMotion.addEventListener("change", () => {
+        if (reducedMetricMotion.matches) metricTransition?.skipTransition();
+      });
+      document.addEventListener("pointerdown", event => {
+        if (!els.metricSwitch.contains(event.target)) metricTransition?.skipTransition();
+      }, {capture:true, passive:true});
 
       function renderOverviewSectionMode() {
         if (state.activeMetric !== "score") return;
@@ -887,7 +823,7 @@ if(window.PointsStartup.canStart()){try{
           const message = String(err?.message || "");
           if (/negative/i.test(message)) showToast("正式机会最低为 0 次");
           else if (/permission|admin/i.test(message)) showToast("管理员权限已失效");
-          else if (/PGRST202|Could not find|points_admin_adjust_wheel_chances/i.test(message)) showToast("请先运行 v4 数据库迁移 SQL");
+          else if (/PGRST202|Could not find|points_admin_adjust_wheel_chances/i.test(message)) showToast("服务暂未就绪，请稍后再试");
           else showToast("调整次数失败");
         } finally {
           setBusy(els.wheelAdjustConfirmBtn, false);
@@ -942,582 +878,263 @@ if(window.PointsStartup.canStart()){try{
             await refreshAuthState();
             showToast("管理员权限已失效");
           } else if (/delta|between -9|PGRST202|Could not find/i.test(message)) {
-            showToast("请先运行 v4 数据库迁移 SQL");
+            showToast("服务暂未就绪，请稍后再试");
           } else showToast("积分修改失败");
         } finally {
           setBusy(els.confirmChangeBtn, false);
         }
       }
 
-      const SHOP_ITEMS = {
-        wheel_ticket: {
-          code:"wheel_ticket", name:"正式转盘券", coverWord:"SPIN PASS", price:10, theme:"wheel",
-          desc:"+1 次正式大转盘机会，正式中奖会进入可提现余额。", detail:"兑换后立即增加 1 次正式大转盘机会，不进入道具库存。", weeklyLimit:0, immediate:true
-        },
-        cash_box: {
-          code:"cash_box", name:"30元小金库", coverWord:"CASH BOX", price:10, theme:"cash",
-          desc:"直接获得 ¥30 可提现余额。", detail:"兑换后 ¥30 会立即进入可提现余额，不需要经过转盘。", weeklyLimit:0, immediate:true
-        },
-        shield30: {
-          code:"shield30", name:"小幸运护盾", coverWord:"SAFE 30", price:3, theme:"shield",
-          desc:"下一次正式抽奖最低 ¥30。", detail:"抽奖前选择使用。若本次原结果低于 ¥30，会自动提升到 ¥30；正式抽奖完成后消耗 1 个。", weeklyLimit:2
-        },
-        upgrade: {
-          code:"upgrade", name:"奖励升级卡", coverWord:"LEVEL UP", price:3, theme:"upgrade",
-          desc:"下一抽低档奖励自动升一档。", detail:"抽奖前选择使用：¥10→¥20、¥20→¥30、¥30→¥50；¥50 及以上保持原样。", weeklyLimit:1
-        },
-        double_pick: {
-          code:"double_pick", name:"命运二选一", coverWord:"DOUBLE PICK", price:3, theme:"double",
-          desc:"一次机会出现两个结果，自动留下更高的那个。", detail:"只扣 1 次正式机会，同时生成 A / B 两个结果并全部展示，最终只结算更高奖励。", weeklyLimit:1
-        },
-        lucky100: {
-          code:"lucky100", name:"百元幸运药水", coverWord:"LUCKY +2%", price:2, theme:"potion",
-          desc:"开启后连续 5 抽，¥100 概率 +2%。", detail:"从本次起连续 5 次正式抽奖把 ¥100 概率提高 2 个百分点，并从 ¥10 档转移同等概率。它属于持续层，可与 1 个普通单次道具叠加，但不能与十元退散同时生效。", weeklyLimit:1
-        },
-        restart: {
-          code:"restart", name:"命运重启卡", coverWord:"REWRITE", price:3, theme:"restart",
-          desc:"抽到 ¥10 / ¥20 / ¥30 时，可以决定是否重抽。", detail:"抽奖前选择使用。第一抽若为 ¥10、¥20 或 ¥30，系统会询问“稳稳收下”还是“重新抽一次”；若选择重抽，第二个结果必须接受，不能反悔。第一抽若 ≥¥50 则直接结算。", weeklyLimit:2
-        },
-        wish: {
-          code:"wish", name:"许愿卡", coverWord:"MAKE A WISH", price:1, theme:"wish",
-          desc:"指定一个奖项，正好命中时额外奖励该金额的 50%。", detail:"抽奖前先选择 ¥10 / ¥20 / ¥30 / ¥50 / ¥60 / ¥80 / ¥100 中的一个愿望。只有转盘正好落在许愿金额时才触发，额外奖励该金额的 50%。概率本身不会被改变。", weeklyLimit:2
-        },
-        triple_challenge: {
-          code:"triple_challenge", name:"三连挑战卡", coverWord:"3 SPINS", price:2, theme:"challenge",
-          desc:"接下来 3 抽至少 2 次达到 ¥50，额外 +¥20。", detail:"开启后会在大转盘首页持续显示进度。连续计算接下来 3 次正式抽奖的最终结算金额，其中至少 2 次达到 ¥50 即挑战成功并额外获得 ¥20。挑战属于任务层，可以和药水及 1 个单次道具同时存在。", weeklyLimit:1
-        },
-        no10: {
-          code:"no10", name:"十元退散卡", coverWord:"NO ¥10", price:1, theme:"no10",
-          desc:"下一抽移除最多 10% 的 ¥10 概率。", detail:"抽奖前选择使用。会把 ¥10 档最多 10 个百分点的概率按比例分给其它奖励；转盘会在抽奖前平滑缩小 ¥10 扇区。由于它和百元幸运药水都会直接改概率，两者不能同时使用。", weeklyLimit:2
-        },
-        return10: {
-          code:"return10", name:"幸运返场卡", coverWord:"ONE MORE", price:1, theme:"return",
-          desc:"下一抽若中 ¥10，¥10 照拿并返还 1 次正式机会。", detail:"抽奖前选择使用。无论结果如何都会消耗这张卡；如果本次正好抽到 ¥10，奖金照常进入小金库，同时正式机会返还 1 次。返还后的下一抽不会继续继承本卡。", weeklyLimit:2
-        },
-        heartbeat: {
-          code:"heartbeat", name:"心跳翻倍卡", coverWord:"HEART BEAT", price:2, theme:"heartbeat",
-          desc:"未使用其它单次卡且抽到 ≤¥30 时，自动询问要不要搏一把。", detail:"无需抽奖前手动选择。只要本次没有使用其它单次道具，且最终初始落点为 ¥10 / ¥20 / ¥30，系统会自动询问是否使用。选择心跳一搏后：50% 奖励翻倍，50% 奖励减半；只有真的选择搏一把才消耗卡。", weeklyLimit:2, reactive:true
-        },
-        mystery_box: {
-          code:"mystery_box", name:"幸运盲盒", coverWord:"MYSTERY", price:2, theme:"mystery",
-          desc:"2 分开启常规奖励池，正式转盘券是 1% 超稀有掉落。", detail:"商城兑换后会立即开启；每周最多兑换 5 次。管理员发放到背包里的常规盲盒则需要手动打开。¥30 小金库不会出现在盲盒中；正式转盘券以 1% 的超低概率出现，其余普通道具会直接进入“我的道具”。", weeklyLimit:5, instantOpen:true
-        },
-        free_mystery_box: {
-          code:"free_mystery_box", name:"免费幸运盲盒", coverWord:"WEEKLY GIFT", price:0, theme:"mystery", purchasable:false,
-          desc:"免费奖励池盲盒 · 弱道具权重更高，正式转盘券仍为 1%。", detail:"用于每周免费福利或管理员发放。进入背包后需要手动打开；开奖使用免费池：弱道具权重更高，但仍保留 1% 正式转盘券彩蛋。", weeklyLimit:0
-        }
+      // One shared inventory. Ordinary spins never pass through the picker.
+      const tools = {
+        heart:["心跳时刻","抽到 20 或 30 元，可收下或冒险。只有冒险才用卡。","heartbeat"],
+        duo:["命运双签","月光和日光各藏一份奖励，选中哪封就领哪份。","double"],
+        stars:["星光寻宝","依次点亮三颗星，揭晓同一份奖金。","wish"]
       };
-
-      const SHOP_INVENTORY_CODES = ["shield30","upgrade","double_pick","lucky100","restart","wish","triple_challenge","no10","return10","heartbeat","mystery_box","free_mystery_box"];
-      const SHOP_ONE_SHOT_CODES = ["shield30","upgrade","double_pick","restart","wish","no10","return10"];
-      const SHOP_WHEEL_TOOL_CODES = [...SHOP_ONE_SHOT_CODES,"lucky100","triple_challenge","heartbeat"];
-      const SHOP_FEATURE_ELIGIBLE_CODES = ["mystery_box"];
-
-      function shopIconSVG(code) {
+      const rewards = {wheel_ticket:["正式转盘券","兑换后立即增加 1 次正式大转盘机会，不进入道具库存。"]};
+      function playIcon(code) {
         const attrs = `fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45" viewBox="0 0 64 64"`;
         const icons = {
           wheel_ticket: `<svg ${attrs}><path d="M12 18.5h40v9.3c-3.8.6-6.2 3-6.2 6.2s2.4 5.6 6.2 6.2v9.3H12v-9.3c3.8-.6 6.2-3 6.2-6.2s-2.4-5.6-6.2-6.2v-9.3Z"/><path d="M34 18.5v31" stroke-dasharray="2.6 4.2" opacity=".48"/><circle cx="26" cy="34" r="6.4"/><path d="m22.9 34.1 2 2 4.4-5"/></svg>`,
-          cash_box: `<svg ${attrs}><rect x="12.5" y="20" width="39" height="28.5" rx="8"/><path d="M12.5 28.5h39" opacity=".55"/><path d="M39.5 34.6H52v9.1H39.5a4.55 4.55 0 1 1 0-9.1Z"/><circle cx="41.5" cy="39.15" r="1.4" fill="currentColor" stroke="none"/><path d="M22 20c1.1-5.4 4.6-8.2 10-8.2S40.9 14.6 42 20"/></svg>`,
-          shield30: `<svg ${attrs}><path d="M32 8.5c6 4 11.2 5.5 17.4 7.3v13.1c0 12.3-6.9 21.2-17.4 26.5-10.5-5.3-17.4-14.2-17.4-26.5V15.8C20.8 14 26 12.5 32 8.5Z"/><path d="M21.8 27.7c2.7-5.4 6.1-8.1 10.2-8.1s7.5 2.7 10.2 8.1c-1.5 6.9-4.9 12-10.2 15.3-5.3-3.3-8.7-8.4-10.2-15.3Z" opacity=".22"/><path d="M24.5 34.2h15"/><path d="M27 29.5h10" opacity=".58"/><circle cx="32" cy="34.2" r="2.1" fill="currentColor" stroke="none"/></svg>`,
-          upgrade: `<svg ${attrs}><path d="M14 45.5h13.5V34H39V22.5h11" opacity=".33"/><path d="M17 42.5h8V31h11.5V19.5H48"/><path d="m41.5 13 6.5 6.5-6.5 6.5"/><path d="M15 20.5h9M19.5 16v9" opacity=".5"/><circle cx="17" cy="43" r="4.7" opacity=".3"/><circle cx="35.5" cy="29.5" r="4.7" opacity=".48"/><circle cx="48" cy="19.5" r="5.2"/></svg>`,
-          double_pick: `<svg ${attrs}><g transform="rotate(-6 23 33)"><rect x="10.5" y="17" width="27" height="32" rx="9"/><path d="M17 25.5h13M17 31h9" opacity=".34"/><circle cx="24" cy="40" r="4.2" opacity=".42"/></g><g transform="rotate(6 42 32)"><rect x="27.5" y="15.5" width="27" height="33" rx="9"/><path d="M34.5 24h12M34.5 29.5h8" opacity=".3"/><path d="m42 35 2 4.1 4.6.7-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5-3.3-3.2 4.6-.7 2-4.1Z" fill="currentColor" stroke="none" opacity=".78"/></g></svg>`,
-          lucky100: `<svg ${attrs}><path d="M25 10h14"/><path d="M28 10v13L17 42c-4 7 1 12 9 12h12c8 0 13-5 9-12L36 23V10"/><path d="M22 39h20"/><path d="M25 35c6 4 9-3 16 1" opacity=".65"/><path d="m45 13 2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z"/></svg>`,
-          restart: `<svg ${attrs}><path d="M19 19.2A19 19 0 1 1 14.2 39"/><path d="M18.5 10.5v9.2h9.2"/><path d="M23.2 37.2c3.4 4 9.4 4.7 13.6 1.4 4.2-3.3 5-9.2 1.8-13.5" opacity=".28"/><path d="m32 23.5 2.2 4.5 5 .7-3.6 3.5.8 4.9-4.4-2.4-4.4 2.4.8-4.9-3.6-3.5 5-.7 2.2-4.5Z" fill="currentColor" stroke="none" opacity=".68"/></svg>`,
-          wish: `<svg ${attrs}><ellipse cx="32" cy="32" rx="22" ry="10.5" transform="rotate(-18 32 32)" opacity=".28"/><path d="m32 12 4.5 9.2 10.2 1.5-7.4 7.2 1.8 10.1-9.1-4.8-9.1 4.8 1.8-10.1-7.4-7.2 10.2-1.5L32 12Z"/><circle cx="51" cy="17" r="2.2" fill="currentColor" stroke="none" opacity=".48"/><circle cx="14" cy="42" r="1.7" fill="currentColor" stroke="none" opacity=".34"/></svg>`,
-          triple_challenge: `<svg ${attrs}><path d="M15 41.5 32 16l17 25.5" opacity=".28"/><circle cx="15" cy="41.5" r="6.5"/><circle cx="32" cy="16" r="6.5"/><circle cx="49" cy="41.5" r="6.5"/><path d="m32 12 1.4 2.8 3.1.5-2.2 2.2.5 3-2.8-1.5-2.8 1.5.5-3-2.2-2.2 3.1-.5L32 12Z" fill="currentColor" stroke="none" opacity=".65"/><path d="M21 41.5h22" stroke-dasharray="2.5 4" opacity=".36"/></svg>`,
-          no10: `<svg ${attrs}><circle cx="32" cy="32" r="22"/><path d="M16.5 47.5 47.5 16.5"/><path d="M23 26v12M20.5 28.5 23 26l2.5 2.5" opacity=".58"/><ellipse cx="37.5" cy="32" rx="5.5" ry="7.5" opacity=".7"/></svg>`,
-          return10: `<svg ${attrs}><path d="M17.5 24.5A18 18 0 1 1 17 40"/><path d="M18 15.5v9.5h9.5"/><path d="M25 29.5h14v12H25z" opacity=".36"/><path d="M28 33.5h8M28 37.5h5"/><path d="m14.5 38.5 2.5 2.5-2.5 2.5"/></svg>`,
-          heartbeat: `<svg ${attrs}><path d="M32 51S13 40.5 13 25.8C13 18 18.2 13 24.5 13c3.6 0 6.1 1.7 7.5 4.5C33.4 14.7 35.9 13 39.5 13 45.8 13 51 18 51 25.8 51 40.5 32 51 32 51Z"/><path d="M18.5 32h7l3.2-7.5 5.2 15 3.2-7.5h8.4" opacity=".72"/></svg>`,
-          mystery_box: `<svg ${attrs}><path d="M14 25h36v27H14z"/><path d="M11.5 18h41v10h-41z"/><path d="M32 18v34" opacity=".38"/><path d="M20 18c-3.8-4.7-.7-9 3.2-8.4 4.5.7 8.8 8.4 8.8 8.4S35.9 9.7 40.5 9.6c4.4-.1 6.2 5.4 2.2 8.4"/><path d="m49 35 1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L49 35Z" fill="currentColor" stroke="none" opacity=".55"/></svg>`,
+          duo: `<svg ${attrs}><g transform="rotate(-6 23 33)"><rect x="10.5" y="17" width="27" height="32" rx="9"/><path d="M17 25.5h13M17 31h9" opacity=".34"/><circle cx="24" cy="40" r="4.2" opacity=".42"/></g><g transform="rotate(6 42 32)"><rect x="27.5" y="15.5" width="27" height="33" rx="9"/><path d="M34.5 24h12M34.5 29.5h8" opacity=".3"/><path d="m42 35 2 4.1 4.6.7-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5-3.3-3.2 4.6-.7 2-4.1Z" fill="currentColor" stroke="none" opacity=".78"/></g></svg>`,
+          stars: `<svg ${attrs}><ellipse cx="32" cy="32" rx="22" ry="10.5" transform="rotate(-18 32 32)" opacity=".28"/><path d="m32 12 4.5 9.2 10.2 1.5-7.4 7.2 1.8 10.1-9.1-4.8-9.1 4.8 1.8-10.1-7.4-7.2 10.2-1.5L32 12Z"/><circle cx="51" cy="17" r="2.2" fill="currentColor" stroke="none" opacity=".48"/><circle cx="14" cy="42" r="1.7" fill="currentColor" stroke="none" opacity=".34"/></svg>`,
+          heart: `<svg ${attrs}><path d="M32 51S13 40.5 13 25.8C13 18 18.2 13 24.5 13c3.6 0 6.1 1.7 7.5 4.5C33.4 14.7 35.9 13 39.5 13 45.8 13 51 18 51 25.8 51 40.5 32 51 32 51Z"/><path d="M18.5 32h7l3.2-7.5 5.2 15 3.2-7.5h8.4" opacity=".72"/></svg>`,
           free_mystery_box: `<svg ${attrs}><path d="M14 25h36v27H14z"/><path d="M11.5 18h41v10h-41z"/><path d="M32 18v34" opacity=".38"/><path d="M20 18c-3.8-4.7-.7-9 3.2-8.4 4.5.7 8.8 8.4 8.8 8.4S35.9 9.7 40.5 9.6c4.4-.1 6.2 5.4 2.2 8.4"/><path d="m48 34 2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7L48 34Z" fill="currentColor" stroke="none" opacity=".72"/><circle cx="16.5" cy="17" r="3.2" fill="currentColor" stroke="none" opacity=".32"/></svg>`
         };
         return icons[code] || icons.wheel_ticket;
       }
-
-      function shopMissingError(err) {
-        return /^(PGRST202|42883)$/.test(err?.code || "") || /schema cache|Could not find|function .*does not exist/i.test(`${err?.message || ""} ${err?.details || ""}`);
+      const toolKeys=Object.keys(tools);
+      let play=null, playVersion=0, writing=false, chosen=null, side=null;
+      const playRole=()=>state.session?.user?.id||"guest";
+      const countOf=code=>Number(play?.inventory?.[code]||0);
+      const toolCount=()=>toolKeys.reduce((sum,key)=>sum+countOf(key),0);
+      const motionOff=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const waitMotion=ms=>new Promise(resolve=>setTimeout(resolve,motionOff()?0:ms));
+      const oddsSummary=()=>play?`<details class="odds-info"><summary>各奖项概率</summary>${Object.entries(play.odds).map(([v,p])=>`<span>¥${v} <b>${p/100}%</b></span>`).join("")}</details>`:"";
+      function renderWheelItemNotice(){
+        if(!state.isAdmin)els.spinWheelActionBtn.querySelector("strong").textContent=play?.pending?"继续上次选择":"转动大转盘";
+        els.wheelItemNotice.hidden=state.isAdmin||state.activeMetric!=="wheel";
+        els.wheelItemNoticeTitle.textContent=play?.pending?"继续上次选择":"选择玩法";
+        els.wheelItemNoticeMeta.textContent=play?.pending?`¥${play.pending.prize} 待领取`:`我的道具 · ${toolCount()}`;
       }
-
-      function shopInventoryCount() {
-        return SHOP_INVENTORY_CODES.reduce((sum, code) => sum + Math.max(0, Number(state.shopInventory?.[code] || 0)), 0);
+      function resetPlay(){
+        play=null; playVersion++; chosen=null; side=null;
+        els.adminInventoryList.replaceChildren();
+        els.shopInventoryList.replaceChildren();
+        $("#playLetter").value="";
+        $("#monthStats").replaceChildren();
+        setLayer(els.adminInventoryLayer,false);
+        els.wheelResultExtra.textContent="";skipStars=null;$("#starPieces").hidden=true;
+        renderWheelItemNotice();
       }
-
-      function normalizeShopState(raw) {
-        if (!raw) return;
-        let row = Array.isArray(raw) ? raw[0] : raw;
-        if (typeof row === "string") { try { row = JSON.parse(row); } catch (_) {} }
-        if (row?.state && typeof row.state === "object") row = row.state;
-        if (!row || typeof row !== "object") return;
-        const inventory = row.inventory && typeof row.inventory === "object" ? row.inventory : {};
-        const weekly = row.weekly_counts && typeof row.weekly_counts === "object" ? row.weekly_counts : {};
-        state.shopInventory = Object.fromEntries(SHOP_INVENTORY_CODES.map(code => [code, Math.max(0, Number(inventory[code] || 0))]));
-        state.shopWeekly = weekly;
-        const feature = row.weekly_feature && typeof row.weekly_feature === "object" ? row.weekly_feature : null;
-        state.shopWeeklyFeature = feature && SHOP_FEATURE_ELIGIBLE_CODES.includes(String(feature.code || "")) ? {
-          code:String(feature.code),
-          weekStart:String(feature.week_start || ""),
-          claimed:feature.discount_claimed === true,
-          originalPrice:Math.max(1,Number(feature.original_price || SHOP_ITEMS[String(feature.code)]?.price || 1)),
-          discountPrice:Math.max(0,Number(feature.discount_price ?? Math.max(0,(SHOP_ITEMS[String(feature.code)]?.price || 1)-1)))
-        } : null;
-        state.shopEquipped = SHOP_ONE_SHOT_CODES.includes(String(row.equipped_one_shot || "")) ? String(row.equipped_one_shot) : null;
-        state.shopEquippedParam = state.shopEquipped === "wish" ? Number(row.equipped_param || 100) : null;
-        state.shopLuckyRemaining = Math.max(0, Number(row.lucky100_remaining || 0));
-        state.shopChallengeActive = row.challenge_active === true;
-        state.shopChallengeSpinsDone = Math.max(0, Math.min(2, Number(row.challenge_spins_done || 0)));
-        state.shopChallengeHits = Math.max(0, Math.min(2, Number(row.challenge_hits || 0)));
-        state.shopPendingSpin = row.pending_spin && typeof row.pending_spin === "object" ? row.pending_spin : null;
-        if (typeof row.score === "number") state.score = Number(row.score);
-        state.shopLoadedAt = Date.now();
-        renderWheelChallengeProgress();
-      }
-
-      async function loadShopState({ silent = false } = {}) {
-        els.shopInventoryPanel.dataset.pointsSynced = "false";
-        try {
-          const { data, error } = await db.rpc("points_shop_get_state_v2");
-          if (error) throw error;
-          normalizeShopState(data);
-          state.shopAvailable = true;
-          els.shopInventoryPanel.dataset.pointsSynced = "true";
-          renderWheelItemNotice();
-          renderWheelChallengeProgress();
-          return true;
-        } catch (err) {
-          if (shopMissingError(err)) {
-            state.shopAvailable = false;
-            renderWheelItemNotice();
-            renderWheelChallengeProgress();
-            return false;
-          }
-          console.error("loadShopState:", err);
-          if (!silent) showToast("读取积分商城失败");
+      window.addEventListener("points:access-locked",resetPlay);
+      window.addEventListener("points:access-ready",renderRecovery);
+      async function loadShopState({silent=true}={}){
+        const version=++playVersion, role=playRole();
+        const {data,error}=await db.rpc("points_get_play");
+        if(version!==playVersion||role!==playRole())return false;
+        if(error||!data?.inventory||!data.odds||Object.values(data.odds).reduce((x,y)=>x+y,0)!==10000){
+          if(!silent)showToast("转盘暂未同步，请稍后重试");
           return false;
         }
+        play=data;
+        if(!state.wheelSpinning)renderWheelVisualFrame(data.odds);
+        renderWheelItemNotice();
+        if(state.isAdmin)renderAdminInventory();
+        if(els.redeemLayer.classList.contains("open"))renderShop();
+        return true;
       }
-
-      function shopWeeklyCount(code) { return Math.max(0, Number(state.shopWeekly?.[code] || 0)); }
-      function shopLimitText(item) { return !item.weeklyLimit ? "不限购" : `本周 ${Math.min(item.weeklyLimit, shopWeeklyCount(item.code))}/${item.weeklyLimit}`; }
-      function shopWeeklyGiftAvailable() { return state.shopWeeklyFeature?.code === "mystery_box" && state.shopWeeklyFeature?.claimed !== true; }
-      function shopFeatureAvailableFor(_code) { return false; }
-      function shopEffectivePrice(item) { return Number(item?.price || 0); }
-      function shopPriceMarkup(item, _featured=false) { return `${item.price} ✦`; }
-      function shopCardStatus(item) {
-        const price=shopEffectivePrice(item), score = Number(state.score || 0), count = shopWeeklyCount(item.code);
-        if (item.weeklyLimit && count >= item.weeklyLimit) return "本周已兑换";
-        if (score < price) return `还差 ${price - score} 分`;
-        return item.weeklyLimit ? `${count}/${item.weeklyLimit} · 可兑换` : "可兑换";
+      // Retry only an explicit user action. Reuse the same operation id across refreshes.
+      async function playWrite(action,payload={}){
+        if(writing)return;
+        const role=playRole(), key="points_play_pending:"+role;
+        let op;
+        try { op=JSON.parse(sessionStorage.getItem(key)); } catch {}
+        if(op&&(op.action!==action||JSON.stringify(payload)!==JSON.stringify(op.payload))){
+          return showToast("上次操作尚未确认，请先在转盘核对结果");
+        }
+        op||={action,payload,id:crypto.randomUUID()};
+        writing=true; playVersion++;
+        try{
+          try{sessionStorage.setItem(key,JSON.stringify(op));}catch{}
+          const {data,error}=await db.rpc("points_play",{p_action:action,p_payload:payload,p_operation_id:op.id});
+          if(error){
+            if(runtime.unknownWrite(error)){showToast("网络中断，点击核对上次操作");return;}
+            try{sessionStorage.removeItem(key);}catch{}
+            await loadShopState();
+            showToast(/Already claimed/.test(error.message)?"本周已经领取过了":"状态已变化，请刷新后再试");return;
+          }
+          try{sessionStorage.removeItem(key);}catch{}
+          if(role!==playRole()||!window.PointsDeviceAccess?.verified)return;
+          state.overviewLoadedAt=0;
+          return data;
+        }finally{writing=false;renderRecovery();}
       }
-
-      function shopProductCardHTML(item) {
-        const effective=shopEffectivePrice(item), promo=shopFeatureAvailableFor(item.code);
-        const affordable = Number(state.score || 0) >= effective && (!item.weeklyLimit || shopWeeklyCount(item.code) < item.weeklyLimit);
-        return `<button class="shop-product-card pressable${affordable ? " affordable" : ""}${promo?" weekly-special":""}${promo&&effective===0?" weekly-free":""}" data-shop-product="${item.code}" type="button">
-          <span class="shop-product-cover shop-theme-${item.theme}">${shopIconSVG(item.code)}<span class="shop-cover-word">${escapeHTML(item.coverWord)}</span></span>
-          <span class="shop-product-body"><strong class="shop-product-name">${escapeHTML(item.name)}</strong><small class="shop-product-desc">${escapeHTML(item.desc)}</small><span class="shop-product-footer"><b class="shop-product-price">${shopPriceMarkup(item,false)}</b><span class="shop-product-status">${escapeHTML(shopCardStatus(item))}</span></span></span>
-        </button>`;
+      function renderRecovery(){
+        let op;
+        try{op=JSON.parse(sessionStorage.getItem("points_play_pending:"+playRole()));}catch{}
+        $("#playRecover").hidden=!op;
       }
-
+      $("#playRecover").onclick=async()=>{
+        const op=JSON.parse(sessionStorage.getItem("points_play_pending:"+playRole()));
+        if(!op||writing)return;
+        const result=await playWrite(op.action,op.payload);
+        if(!result)return;
+        await Promise.all([loadShopState(),loadAppState({silent:true})]);
+        if(result.pending&&play?.pending)openPendingDecision();
+        else if(result.prize)showWheelResult({prize:result.prize,letter:result.letter});
+        else showToast("已核对上次操作，请查看最新记录");
+      };
       function renderShopFeatured() {
-        const item = SHOP_ITEMS.free_mystery_box;
-        const available = shopWeeklyGiftAvailable();
+        const item = {name:"免费幸运盲盒",theme:"mystery",code:"free_mystery_box"};
+        if(!play){els.shopFeatured.replaceChildren();return;}
+        const available = !!play?.available;
         const label = available ? "✦ WEEKLY GIFT · 本周免费" : "✦ WEEKLY GIFT · 本周已领取";
         const price = available ? `<span class="shop-featured-sale">免费</span>` : `下周一刷新`;
-        els.shopFeatured.innerHTML = `<button class="shop-featured-card pressable" data-weekly-mystery-claim="1" type="button" ${available?"":"disabled"}><span class="shop-featured-copy"><span class="shop-featured-label special">${label}</span><h3>${escapeHTML(item.name)}</h3><p>${available?"每周免费领取 1 个 · 使用免费奖励池 · 领取后自动打开 ♡":"这周的小礼物已经收下啦 ♡"}</p><span class="shop-featured-price${available?" free":""}">${price}</span></span><span class="shop-featured-art shop-theme-${item.theme}">${shopIconSVG(item.code)}</span><span class="shop-featured-limit">${available?"点击领取 · 不占每周 5 次付费限购":"下周再来看看新的幸运 ✦"}</span></button>`;
+        els.shopFeatured.innerHTML = `<button class="shop-featured-card pressable" data-gift type="button" ${available?"":"disabled"}><span class="shop-featured-copy"><span class="shop-featured-label special">${label}</span><h3>${escapeHTML(item.name)}</h3><p>${available?"随机获得一张玩法卡 ♡":"这周已收下啦 ♡"}</p><span class="shop-featured-price${available?" free":""}">${price}</span></span><span class="shop-featured-art shop-theme-${item.theme}">${playIcon(item.code)}</span><span class="shop-featured-limit">${available?"点击领取 · 每周一刷新":"下周再来看看新的幸运 ✦"}</span></button>`;
       }
-
-      function renderShopProducts() { renderShopFeatured(); els.shopGrid.innerHTML = Object.values(SHOP_ITEMS).filter(item=>item.purchasable!==false).map(shopProductCardHTML).join(""); }
-
-      function renderShopInventory() {
-        const rows = SHOP_INVENTORY_CODES.filter(code => Number(state.shopInventory?.[code] || 0) > 0 || (code === "lucky100" && state.shopLuckyRemaining > 0) || (code === "triple_challenge" && state.shopChallengeActive));
-        els.shopInventoryEmpty.hidden = rows.length > 0;
-        els.shopInventoryList.innerHTML = rows.map(code => {
-          const item = SHOP_ITEMS[code], qty = Math.max(0, Number(state.shopInventory?.[code] || 0));
-          const activePotion = code === "lucky100" && state.shopLuckyRemaining > 0;
-          const activeChallenge = code === "triple_challenge" && state.shopChallengeActive;
-          let copy = item.desc;
-          if (activePotion) copy = `生效中 · 还剩 ${state.shopLuckyRemaining} 抽；每抽 ¥100 +2%`;
-          if (activeChallenge) copy = `挑战进行中 · 已完成 ${state.shopChallengeSpinsDone}/3 抽 · ≥¥50 ${state.shopChallengeHits}/2`;
-          if (code === "heartbeat" && qty > 0) copy = "无需提前选择 · 当本抽没有使用其它单次卡且结果≤¥30时自动询问";
-          const isMysteryBox = code === "mystery_box" || code === "free_mystery_box";
-          if (code === "mystery_box") copy = "常规奖励池 · 点击手动开启";
-          if (code === "free_mystery_box") copy = "免费奖励池 · 弱道具权重更高 · 点击手动开启";
-          const tag = isMysteryBox ? "button" : "div";
-          const attrs = isMysteryBox ? ` type="button" data-open-mystery-box="${code}"` : "";
-          return `<${tag} class="shop-inventory-row${isMysteryBox ? " openable pressable" : ""}"${attrs}><span class="shop-inventory-icon shop-theme-${item.theme}">${shopIconSVG(code)}</span><span class="shop-inventory-copy"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(copy)}</small></span><span class="shop-inventory-count">${activePotion ? `剩 ${state.shopLuckyRemaining} 抽` : activeChallenge ? `${state.shopChallengeSpinsDone}/3` : `× ${qty}`}</span></${tag}>`;
-        }).join("");
-        const activeBits = [];
-        if (state.shopLuckyRemaining > 0) activeBits.push(`${shopIconSVG("lucky100")}<div><strong>百元幸运药水正在生效</strong><small>¥100 +2% · 还剩 ${state.shopLuckyRemaining} 次正式抽奖</small></div>`);
-        if (state.shopChallengeActive) activeBits.push(`${shopIconSVG("triple_challenge")}<div><strong>三连挑战进行中</strong><small>完成 ${state.shopChallengeSpinsDone}/3 · ≥¥50 ${state.shopChallengeHits}/2</small></div>`);
-        els.shopActiveBuff.hidden = activeBits.length === 0;
-        els.shopActiveBuff.innerHTML = activeBits.join(`<span style="width:1px;height:34px;background:rgba(120,100,90,.12)"></span>`);
-      }
-
-      function renderShop() {
-        if (!els.shopBalanceValue) return;
-        els.shopBalanceValue.textContent = String(Number(state.score ?? 0));
-        els.shopBalanceHint.textContent = Number(state.score || 0) >= 10 ? "今天也攒了好多小幸运 ✦" : "1 分起就有可以兑换的小道具 ♡";
-        els.shopDbNote.hidden = state.shopAvailable !== false;
-        const count = shopInventoryCount() + (state.shopLuckyRemaining > 0 ? 1 : 0) + (state.shopChallengeActive ? 1 : 0);
-        els.shopInventoryBadge.hidden = count <= 0; els.shopInventoryBadge.textContent = String(count);
-        const products = state.shopView !== "inventory";
-        els.shopProductsPanel.hidden = !products; els.shopInventoryPanel.hidden = products;
-        els.shopTabs.querySelectorAll("[data-shop-view]").forEach(btn => { const active = btn.dataset.shopView === state.shopView; btn.classList.toggle("active",active); btn.setAttribute("aria-selected",String(active)); });
-        renderShopProducts(); renderShopInventory();
-      }
-
-      function renderWheelChallengeProgress() {
-        if (!els.wheelChallengeProgress) return;
-        if (state.isAdmin || !state.shopChallengeActive) { els.wheelChallengeProgress.hidden = true; return; }
-        els.wheelChallengeProgress.hidden = false;
-        const done = Math.max(0, Math.min(2, Number(state.shopChallengeSpinsDone || 0))), hits = Math.max(0, Math.min(2, Number(state.shopChallengeHits || 0)));
-        els.wheelChallengeProgressText.textContent = `已完成 ${done} / 3 抽`;
-        els.wheelChallengeHitText.textContent = `≥¥50 · ${hits}/2`;
-        els.wheelChallengeFoot.textContent = done === 2 ? (hits >= 2 ? "最后一抽已稳稳完成条件 · 等待挑战结算" : `最后一抽还需要达到 ¥50 · 成功额外 +¥20`) : `3 抽中至少 2 次达到 ¥50 · 成功额外 +¥20`;
-        const dots = [...els.wheelChallengeProgress.querySelectorAll("[data-challenge-dot]")];
-        dots.forEach((dot,i) => dot.classList.toggle("done", i < done));
-        [...els.wheelChallengeProgress.querySelectorAll(".wheel-challenge-track span")].forEach((line,i) => line.classList.toggle("done", i < Math.max(0,done-1)));
-      }
-
-      function renderWheelItemNotice() {
-        if (!els.wheelItemNotice) return;
-        const inventoryCount = shopInventoryCount();
-        if (state.isAdmin) { els.wheelItemNotice.hidden = true; return; }
-        if (state.shopPendingSpin) {
-          els.wheelItemNotice.hidden = false; els.wheelItemNoticeTitle.textContent = "上次抽奖等待决定";
-          els.wheelItemNoticeMeta.textContent = state.shopPendingSpin.type === "restart" ? `当前 ¥${state.shopPendingSpin.initial_prize} · 点击继续决定是否重抽` : `当前 ¥${state.shopPendingSpin.initial_prize} · 点击继续心跳选择`;
-          return;
+      const inventoryIcon=key=>`<span class="shop-inventory-icon shop-theme-${tools[key][2]}">${playIcon(key)}</span>`;
+      function renderShop(){
+        const bag=state.shopView==="inventory";
+        els.shopBalanceValue.textContent=state.score??"—";
+        els.shopBalanceHint.textContent=Number(state.score)>=10?"可兑换 "+Math.floor(state.score/10)+" 次转盘机会":"再攒 "+(10-Number(state.score||0))+" 分就能兑换";
+        els.shopDbNote.hidden=!!play;
+        els.shopInventoryBadge.hidden=!toolCount();els.shopInventoryBadge.textContent=toolCount();
+        els.shopProductsPanel.hidden=bag;els.shopInventoryPanel.hidden=!bag;
+        for(const b of els.shopTabs.querySelectorAll("button")){
+          const on=b.dataset.shopView===state.shopView;
+          b.classList.toggle("active",on); b.setAttribute("aria-selected",String(on));
         }
-        if (inventoryCount <= 0 && state.shopLuckyRemaining <= 0 && !state.shopChallengeActive) { els.wheelItemNotice.hidden = true; return; }
-        els.wheelItemNotice.hidden = false;
-        els.wheelItemNoticeTitle.textContent = state.shopChallengeActive ? "三连挑战进行中" : state.shopLuckyRemaining > 0 ? "幸运药水生效中" : `我的道具 · ${inventoryCount}`;
-        const extras=[]; if (inventoryCount>0) extras.push("开始抽奖时自动提醒"); if(state.shopLuckyRemaining>0) extras.push(`百元+2% · 剩${state.shopLuckyRemaining}抽`); if(state.shopChallengeActive) extras.push(`挑战 ${state.shopChallengeSpinsDone}/3 · 命中${state.shopChallengeHits}/2`);
-        els.wheelItemNoticeMeta.textContent = extras.join(" · ");
+        renderShopFeatured();
+        const score=Number(state.score||0);
+        els.shopGrid.innerHTML=`<button class="shop-product-card pressable${score>=10?" affordable":""}" data-reward="wheel_ticket" type="button" ${play?"":"disabled"}>
+          <span class="shop-product-cover shop-theme-wheel">${playIcon("wheel_ticket")}<span class="shop-cover-word">SPIN PASS</span></span>
+          <span class="shop-product-body"><strong class="shop-product-name">正式转盘券</strong><small class="shop-product-desc">+1 次正式大转盘机会，正式中奖会进入可提现余额。</small>
+          <span class="shop-product-footer"><b class="shop-product-price">10 ✦</b><span class="shop-product-status">${score>=10?"可兑换":"还差 "+(10-score)+" 分"}</span></span></span></button>`;
+        els.shopInventoryList.innerHTML=toolKeys.map(key=>`<div class="shop-inventory-row">${inventoryIcon(key)}<span class="shop-inventory-copy"><strong>${tools[key][0]}</strong><small>${tools[key][1]}</small></span><span class="shop-inventory-count">× ${countOf(key)}</span></div>`).join("")+
+          (play?.opened&&play.letter?`<p class="play-letter">哥哥的来信<br>${escapeHTML(play.letter)}</p>`:"");
       }
-
-      function setShopView(view) { state.shopView = view === "inventory" ? "inventory" : "products"; renderShop(); }
-      async function openShop(view="products") {
-        if (state.isAdmin) return showToast("管理员模式不参与游客积分商城兑换");
-        state.shopView = view === "inventory" ? "inventory" : "products";
-        renderShop(); setLayer(els.redeemLayer,true);
-        await Promise.all([loadAppState({silent:true}), loadShopState({silent:true})]);
-        if (!state.isAdmin && els.redeemLayer.classList.contains("open")) renderShop();
+      async function openShop(view="products"){
+        if(state.isAdmin)return;
+        state.shopView=view;renderShop();setLayer(els.redeemLayer,true);
+        await loadShopState({silent:false});
       }
-
-      function openShopItemDetail(code) {
-        const item=SHOP_ITEMS[code]; if(!item) return; state.shopSelectedCode=code;
-        els.shopItemCover.className=`shop-detail-cover shop-theme-${item.theme}`; els.shopItemCover.innerHTML=shopIconSVG(code);
-        const effectivePrice=shopEffectivePrice(item), featuredPromo=false;
-        els.shopItemTitle.textContent=item.name; els.shopItemDescription.textContent=item.detail; els.shopItemPrice.textContent=String(effectivePrice);
-        const chips=[]; if(featuredPromo) chips.push(effectivePrice===0?"本周精选 · 免费领取 1 次":"本周精选 · 立减 1 分"); if(item.weeklyLimit) chips.push(shopLimitText(item)); if(item.reactive) chips.push("结果后自动询问"); if(item.instantOpen) chips.push("兑换后立即开启"); else if(!item.immediate) chips.push("兑换后进入道具系统");
-        els.shopItemMeta.innerHTML=chips.map(x=>`<span class="shop-detail-chip">${escapeHTML(x)}</span>`).join("");
-        const score=Number(state.score||0), exhausted=item.weeklyLimit&&shopWeeklyCount(code)>=item.weeklyLimit;
-        els.shopItemConfirmBtn.disabled=exhausted||score<effectivePrice||(!item.immediate&&state.shopAvailable===false);
-        els.shopItemConfirmBtn.textContent=exhausted?"本周已兑换":score<effectivePrice?`还差 ${effectivePrice-score} 分`:(!item.immediate&&state.shopAvailable===false)?"请先启用商城 v3 SQL":effectivePrice===0?"本周免费领取":item.instantOpen?`开启盲盒 · ${effectivePrice} ✦`:`确认兑换 · ${effectivePrice} ✦`;
-        setLayer(els.shopItemLayer,true);
+      function renderAdminInventory(){
+        if(!state.isAdmin||!play)return;
+        els.adminInventorySettingsValue.textContent=toolCount()+" 张 ›";
+        els.adminInventoryList.innerHTML=toolKeys.map(key=>`<div class="admin-inventory-row">${inventoryIcon(key)}<span class="admin-inventory-row-copy"><strong>${tools[key][0]}</strong></span><div class="play-steps"><button data-adjust="${key}" data-by="-1" aria-label="收回${tools[key][0]}" ${countOf(key)?"":"disabled"}>−</button><b>${countOf(key)}</b><button data-adjust="${key}" data-by="1" aria-label="发放${tools[key][0]}">+</button></div></div>`).join("");
+        $("#playLetter").disabled=$("#sendLetter").disabled=!!play.sent;
+        $("#sendLetter").textContent=play.sent?(play.opened?"本周来信已读":"等待下一次开奖"):"封好这封信";
+        if(play.sent)$("#playLetter").value=play.letter||"";
+        const t=play.stats;
+        if(t)$("#monthStats").innerHTML=`<b>本月实际</b><span>中奖 ¥${t.won} · ${t.count} 次 · 均值 ¥${t.count?(t.won/t.count).toFixed(2):"0"}</span><span>本月已兑现 ¥${t.paid} · 待兑现 ¥${t.due}</span><span>可提现余额 ¥${state.wheelCashBalance}</span>`;
       }
-
-      function openMysteryReveal(code) {
-        const item=SHOP_ITEMS[code]; if(!item) return;
-        els.shopRevealPrize.innerHTML=`<span class="shop-inventory-icon shop-theme-${item.theme}">${shopIconSVG(code)}</span><strong>${escapeHTML(item.name)}</strong>`;
-        els.shopRevealMessage.textContent = code === "wheel_ticket" ? "正式大转盘机会 +1 已经到账啦 ♡" : "已经放进“我的道具”啦 ♡";
-        setLayer(els.shopRevealLayer,true); vibrate([16,34,20]);
+      function showPicker(){
+        if(!play)return;
+        const pending=play.pending;
+        if(pending)return openPendingDecision();
+        els.wheelToolTitle.textContent="选择玩法";
+        els.wheelToolMessage.textContent="每次使用一张卡和一次正式机会，奖励不叠加。";
+        els.wheelToolList.innerHTML=toolKeys.map(key=>`<button class="wheel-tool-choice pressable${chosen===key?" selected":""}" aria-pressed="${chosen===key}" data-tool="${key}" ${countOf(key)?"":"disabled"}>
+          <span class="wheel-tool-choice-icon shop-theme-${tools[key][2]}">${playIcon(key)}</span>
+          <span class="wheel-tool-choice-copy"><strong>${tools[key][0]}</strong><small>${tools[key][1]} · 库存 ×${countOf(key)}</small></span>
+          <span class="wheel-tool-choice-mark">${chosen===key?"已选择":countOf(key)?"选择":"暂无"}</span></button>`).join("")+
+          (chosen==="duo"?`<div class="envelopes">${["moon","sun"].map((key,i)=>`<button data-side="${key}" aria-pressed="${side===key}">${playIcon("duo")}${i?"日光":"月光"}</button>`).join("")}</div>`:"")+
+          (chosen==="heart"?'<p class="play-note">胜负各半 · 20 变 10 或 30，30 变 10 或 50</p>':"")+oddsSummary();
+        els.wheelToolConfirmBtn.disabled=!!state.wheelChances&&!!toolCount()&&(!chosen||(chosen==="duo"&&!side));
+        els.wheelToolConfirmBtn.textContent=!toolCount()?"查看每周盲盒":!state.wheelChances?"兑换正式机会":chosen==="duo"?"打开所选信封":"使用并开始";
+        setLayer(els.wheelToolLayer,true);
       }
-
-      function openWeeklyMysteryGiftPrompt() {
-        if (!shopWeeklyGiftAvailable()) return showToast("本周免费盲盒已经领取啦 ♡");
-        setLayer(els.shopWeeklyGiftLayer, true); vibrate(8);
+      function openPendingDecision(){
+        const p=play?.pending;if(!p)return;
+        els.wheelDecisionIcon.textContent="♡";
+        els.wheelDecisionPrize.textContent="¥"+p.prize;
+        els.wheelDecisionOdds.hidden=false;
+        els.wheelDecisionOdds.textContent=`50% 获得 ¥10 · 50% 获得 ¥${p.prize*2-10}`;
+        setLayer(els.wheelDecisionLayer,true);
       }
-
-      async function claimWeeklyMysteryGift() {
-        setBusy(els.shopWeeklyGiftConfirmBtn, true);
-        try {
-          const {data,error}=await db.rpc("points_shop_claim_weekly_mystery_box");
-          if(error) throw error;
-          const result=Array.isArray(data)?data[0]:data;
-          normalizeShopState(result||{});
-          await loadAppState({silent:true}); await loadShopState({silent:true});
-          setLayer(els.shopWeeklyGiftLayer,false); renderShop(); renderPrimaryMetric();
-          const grant=String(result?.granted_item_code||"");
-          if(grant) openMysteryReveal(grant); else showToast("本周免费盲盒已领取 ✦");
-        } catch(err) {
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          console.error("claimWeeklyMysteryGift:",err);
-          const msg=String(err?.message||"");
-          if(/already claimed/i.test(msg)) { await loadShopState({silent:true}); renderShop(); showToast("本周免费盲盒已经领取啦 ♡"); }
-          else if(shopMissingError(err)) showToast("请先运行最新商城数据库更新 SQL");
-          else showToast("领取失败，请稍后再试");
-        } finally { setBusy(els.shopWeeklyGiftConfirmBtn,false); }
+      function showWheelResult({prize,preview=false,letter,title}){
+        els.wheelResultIcon.textContent=preview?(prize>=80?"✨":"🎀"):(prize>=80?"🎉":"💛");
+        els.wheelResultPrize.textContent="¥"+prize;
+        els.wheelResultTitle.textContent=preview?"试玩结果":title||"本次到账";
+        els.wheelResultMessage.textContent=preview?"试玩不消耗机会，不计入余额。":"已存入小金库";
+        els.wheelResultExtra.hidden=!letter;
+        els.wheelResultExtra.textContent=letter||"";
+        els.wheelResultDoneBtn.textContent=preview?"知道了":"开心收下 ✨";
+        setLayer(els.wheelResultLayer,true);
       }
-
-      function openBackpackMysteryPrompt(code="mystery_box") {
-        const boxCode = code === "free_mystery_box" ? "free_mystery_box" : "mystery_box";
-        const item = SHOP_ITEMS[boxCode];
-        const qty=Math.max(0,Number(state.shopInventory?.[boxCode]||0));
-        if(qty<=0) return showToast(`背包里没有${item.name}`);
-        state.shopMysteryOpenCode=boxCode;
-        if(els.shopMysteryOpenCover){ els.shopMysteryOpenCover.className=`shop-detail-cover shop-theme-${item.theme}`; els.shopMysteryOpenCover.innerHTML=shopIconSVG(boxCode); }
-        if(els.shopMysteryOpenTitle) els.shopMysteryOpenTitle.textContent=`打开${item.name}？`;
-        els.shopMysteryOpenMessage.textContent=boxCode==="free_mystery_box"
-          ? `当前有 ${qty} 个免费幸运盲盒。打开后会消耗 1 个，并按免费奖励池立即揭晓奖励。`
-          : `当前有 ${qty} 个幸运盲盒。打开后会消耗 1 个，并按常规奖励池立即揭晓奖励。`;
-        setLayer(els.shopMysteryOpenLayer,true); vibrate(7);
-      }
-
-      async function openBackpackMysteryBox() {
-        const boxCode = state.shopMysteryOpenCode === "free_mystery_box" ? "free_mystery_box" : "mystery_box";
-        const rpc = boxCode === "free_mystery_box" ? "points_shop_open_free_mystery_box" : "points_shop_open_mystery_box";
-        setBusy(els.shopMysteryOpenConfirmBtn,true);
-        try {
-          const {data,error}=await db.rpc(rpc);
-          if(error) throw error;
-          const result=Array.isArray(data)?data[0]:data;
-          normalizeShopState(result||{});
-          await loadShopState({silent:true});
-          setLayer(els.shopMysteryOpenLayer,false); state.shopMysteryOpenCode=null; renderShop(); renderWheelItemNotice();
-          const grant=String(result?.granted_item_code||"");
-          if(grant) openMysteryReveal(grant);
-        } catch(err) {
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          console.error("openBackpackMysteryBox:",err);
-          if(shopMissingError(err)) showToast("请先运行最新商城数据库更新 SQL");
-          else showToast(/No .*mystery box/i.test(String(err?.message||""))?"背包里已经没有这个盲盒啦":"盲盒开启失败，请稍后再试");
-        } finally { setBusy(els.shopMysteryOpenConfirmBtn,false); }
-      }
-
-      function renderAdminInventory() {
-        if(!els.adminInventoryList) return;
-        const inv=state.adminInventory||{};
-        const total=SHOP_INVENTORY_CODES.reduce((sum,code)=>sum+Math.max(0,Number(inv[code]||0)),0);
-        if(els.adminInventorySettingsValue) els.adminInventorySettingsValue.textContent=`共 ${total} 个`;
-        els.adminInventoryList.innerHTML=SHOP_INVENTORY_CODES.map(code=>{
-          const item=SHOP_ITEMS[code],qty=Math.max(0,Number(inv[code]||0));
-          const summary=code==="mystery_box"
-            ? "常规奖励池 · 手动打开 · 正式转盘券 1%"
-            : code==="free_mystery_box"
-              ? "免费奖励池 · 弱道具权重更高 · 正式转盘券 1%"
-              : item.desc;
-          return `<button class="admin-inventory-row pressable" data-admin-inventory-code="${code}" type="button"><span class="shop-inventory-icon shop-theme-${item.theme}">${shopIconSVG(code)}</span><span class="admin-inventory-row-copy"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(summary)}</small></span><span class="admin-inventory-row-count">× ${qty}　›</span></button>`;
-        }).join("");
-      }
-
-      async function loadAdminInventory({open=false,silent=false}={}) {
-        if(!state.isAdmin) return false;
-        try {
-          const {data,error}=await db.rpc("points_admin_get_shop_inventory");
-          if(error) throw error;
-          let row=Array.isArray(data)?data[0]:data;
-          if(typeof row==="string"){try{row=JSON.parse(row)}catch(_){}}
-          const inventory=row?.inventory&&typeof row.inventory==="object"?row.inventory:{};
-          state.adminInventory=Object.fromEntries(SHOP_INVENTORY_CODES.map(code=>[code,Math.max(0,Number(inventory[code]||0))]));
-          renderAdminInventory();
-          if(open) { setLayer(els.settingsLayer,false); setLayer(els.adminInventoryLayer,true); }
-          return true;
-        } catch(err) {
-          console.error("loadAdminInventory:",err);
-          if(!silent) showToast(shopMissingError(err)?"请先运行最新商城数据库更新 SQL":"读取游客背包失败");
-          return false;
+      function revealStars(result){
+        const box=$("#starPieces"), total=result.prize, first=Math.floor(total/4), amounts=[first,first,total-first*2];
+        let step=0, running=0;
+        showWheelResult({prize:0,title:"星光寻宝"});
+        els.wheelResultMessage.textContent="依次点亮三颗星，揭晓已到账的奖金";
+        box.hidden=false;
+        box.innerHTML=amounts.map((_,i)=>`<button aria-label="点亮第${i+1}颗星" ${i?"disabled":""}>${playIcon("stars")}</button>`).join("");
+        els.wheelResultDoneBtn.textContent="直接揭晓";
+        box.onclick=e=>{
+          const star=e.target.closest("button");if(!star||star!==box.children[step])return;
+          star.disabled=true;star.classList.add("lit");star.textContent="+ "+amounts[step];running+=amounts[step++];
+          els.wheelResultPrize.textContent="¥"+running;vibrate(12);
+          if(step===3)finishStars();else box.children[step].disabled=false;
+        };
+        function finishStars(){
+          box.hidden=true;box.onclick=null;skipStars=null;
+          showWheelResult({...result,title:"星光寻宝 · 已到账"});
         }
+        skipStars=finishStars;
       }
-
-      function openAdminInventoryAdjust(code) {
-        if(!state.isAdmin||!SHOP_INVENTORY_CODES.includes(code)) return;
-        const item=SHOP_ITEMS[code],qty=Math.max(0,Number(state.adminInventory?.[code]||0));
-        state.adminInventorySelectedCode=code; state.adminInventoryOriginalQty=qty; state.adminInventoryDraftQty=qty;
-        els.adminInventoryAdjustIcon.className=`shop-inventory-icon shop-theme-${item.theme}`; els.adminInventoryAdjustIcon.innerHTML=shopIconSVG(code);
-        els.adminInventoryAdjustTitle.textContent=item.name; renderAdminInventoryAdjust();
-        setLayer(els.adminInventoryAdjustLayer,true); vibrate(6);
-      }
-
-      function renderAdminInventoryAdjust() {
-        const code=state.adminInventorySelectedCode,item=SHOP_ITEMS[code]; if(!item) return;
-        const before=Math.max(0,Number(state.adminInventoryOriginalQty||0));
-        const next=Math.max(0,Math.min(999,Number(state.adminInventoryDraftQty||0)));
-        state.adminInventoryDraftQty=next; els.adminInventoryAdjustValue.textContent=String(next);
-        const delta=next-before;
-        els.adminInventoryMinusBtn.disabled=next<=0; els.adminInventoryPlusBtn.disabled=next>=999;
-        els.adminInventoryAdjustMessage.textContent=delta>0?`将发放 ${delta} 个${item.name}给游客。`:delta<0?`将从游客背包回收 ${Math.abs(delta)} 个${item.name}。`:`当前背包里有 ${before} 个${item.name}。`;
-        els.adminInventoryAdjustConfirmBtn.disabled=delta===0;
-        els.adminInventoryAdjustConfirmBtn.textContent=delta>0?`确认发放 +${delta}`:delta<0?`确认回收 −${Math.abs(delta)}`:"数量未变化";
-        els.adminInventoryAdjustConfirmBtn.classList.toggle("destructive",delta<0);
-      }
-
-      async function saveAdminInventoryAdjust() {
-        const code=state.adminInventorySelectedCode,item=SHOP_ITEMS[code]; if(!state.isAdmin||!item)return;
-        const delta=Number(state.adminInventoryDraftQty)-Number(state.adminInventoryOriginalQty); if(!delta)return;
-        setBusy(els.adminInventoryAdjustConfirmBtn,true);
-        try {
-          const {data,error}=await db.rpc("points_admin_adjust_shop_inventory",{p_item_code:code,p_delta:delta});
-          if(error) throw error;
-          const row=Array.isArray(data)?data[0]:data;
-          const inv=row?.inventory&&typeof row.inventory==="object"?row.inventory:{};
-          state.adminInventory=Object.fromEntries(SHOP_INVENTORY_CODES.map(c=>[c,Math.max(0,Number(inv[c]||0))]));
-          setLayer(els.adminInventoryAdjustLayer,false); renderAdminInventory(); vibrate(14);
-          showToast(delta>0?`已发放 ${item.name} ×${delta}`:`已回收 ${item.name} ×${Math.abs(delta)}`);
-        } catch(err) {
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          console.error("saveAdminInventoryAdjust:",err);
-          showToast(shopMissingError(err)?"请先运行最新商城数据库更新 SQL":"道具调整失败");
-        } finally { setBusy(els.adminInventoryAdjustConfirmBtn,false); }
-      }
-
-      async function refreshGuestGrantNotice() {
-        if(window.PointsNotifications) return;
-        if(state.isAdmin) return;
-        try {
-          const {data,error}=await db.rpc("points_shop_get_unseen_admin_grants");
-          if(error) { if(shopMissingError(error)) return; throw error; }
-          const rows=Array.isArray(data)?data:[]; state.unseenAdminGrants=rows;
-          if(!rows.length||els.adminGrantNoticeLayer.classList.contains("open")) return;
-          const totals={}; rows.forEach(r=>{const c=String(r.item_code||"");if(SHOP_ITEMS[c])totals[c]=(totals[c]||0)+Math.max(0,Number(r.delta||0));});
-          els.adminGrantNoticeList.innerHTML=Object.entries(totals).map(([code,qty])=>{const item=SHOP_ITEMS[code];return `<div class="admin-grant-notice-item"><span class="shop-inventory-icon shop-theme-${item.theme}">${shopIconSVG(code)}</span><strong>${escapeHTML(item.name)}</strong><b>× ${qty}</b></div>`;}).join("");
-          if(Object.keys(totals).length) { setLayer(els.adminGrantNoticeLayer,true); vibrate([12,30,16]); }
-        } catch(err) { console.error("refreshGuestGrantNotice:",err); }
-      }
-
-      async function ackGuestGrantNotice({openBag=false}={}) {
-        try { await db.rpc("points_shop_ack_admin_grants"); } catch(err) { console.error("ackGuestGrantNotice:",err); }
-        state.unseenAdminGrants=[]; setLayer(els.adminGrantNoticeLayer,false);
-        if(openBag) { await loadShopState({silent:true}); void openShop("inventory"); }
-      }
-
-      async function purchaseShopItem() {
-        const code=state.shopSelectedCode,item=SHOP_ITEMS[code]; if(!item||state.isAdmin)return;
-        setBusy(els.shopItemConfirmBtn,true);
-        try {
-          let usedV2=false, result=null;
-          if(state.shopAvailable!==false){
-            const {data,error}=await db.rpc("points_shop_purchase_v2",{p_item_code:code});
-            if(error){ if(!shopMissingError(error)) throw error; state.shopAvailable=false; }
-            else { result=Array.isArray(data)?data[0]:data; normalizeShopState(result||{}); state.shopAvailable=true; usedV2=true; }
-          }
-          if(!usedV2){
-            if(code!=="wheel_ticket"&&code!=="cash_box") throw new Error("SHOP_V2_SQL_REQUIRED");
-            const rpc=code==="wheel_ticket"?"points_redeem_wheel_chance":"points_redeem_cash";
-            const {data,error}=await db.rpc(rpc); if(error) throw error; const row=Array.isArray(data)?data[0]:data;
-            state.score=Number(row?.score??Math.max(0,Number(state.score||0)-10)); state.wheelChances=Number(row?.spin_chances??state.wheelChances); state.wheelCashBalance=Number(row?.cash_balance??state.wheelCashBalance+(code==="cash_box"?30:0));
-          }
-          state.overviewLoadedAt=0; await loadAppState({silent:true}); await loadShopState({silent:true}); setLayer(els.shopItemLayer,false); renderPrimaryMetric({animate:true}); renderShop(); renderWheelItemNotice(); renderWheelChallengeProgress();
-          const grant=result?.granted_item_code || null;
-          if(code==="mystery_box"&&grant){ openMysteryReveal(String(grant)); }
-          else { vibrate(18); showToast(item.immediate?`兑换成功 · ${item.name}已到账 ✦`:`兑换成功 · ${item.name}已加入我的道具 ✦`); }
-          if(state.overviewMode!=="closed") await loadOverviewData(true);
-        } catch(err){
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          console.error("purchaseShopItem:",err); const msg=String(err?.message||"");
-          if(/SHOP_V2_SQL_REQUIRED|points_shop_/i.test(msg)) showToast("请先运行积分商城 v3 数据库迁移 SQL");
-          else if(/Insufficient score/i.test(msg)){await loadAppState({silent:true});renderShop();showToast("积分不够啦，再攒一点点 ♡");}
-          else if(/Weekly limit/i.test(msg)){await loadShopState({silent:true});renderShop();showToast("这个商品本周已经达到限购啦");}
-          else showToast("兑换失败，请稍后再试");
-        } finally { setBusy(els.shopItemConfirmBtn,false); }
-      }
-
-      function ownedWheelToolCodes() {
-        return SHOP_WHEEL_TOOL_CODES.filter(code => {
-          if(code==="lucky100") return state.shopLuckyRemaining<=0 && Number(state.shopInventory?.lucky100||0)>0;
-          if(code==="triple_challenge") return !state.shopChallengeActive && Number(state.shopInventory?.triple_challenge||0)>0;
-          return Number(state.shopInventory?.[code]||0)>0;
-        });
-      }
-      function affordableWheelToolCodes() {
-        const score=Math.max(0,Number(state.score||0));
-        return SHOP_WHEEL_TOOL_CODES.filter(code=>{const item=SHOP_ITEMS[code];if(!item||score<item.price)return false;if(code==="lucky100"&&state.shopLuckyRemaining>0)return false;if(code==="triple_challenge"&&state.shopChallengeActive)return false;return !item.weeklyLimit||shopWeeklyCount(code)<item.weeklyLimit;});
-      }
-
-      function renderWheelToolPrompt() {
-        const owned=ownedWheelToolCodes(),activePotion=state.shopLuckyRemaining>0,activeChallenge=state.shopChallengeActive,mode=state.wheelToolPromptMode;
-        const strips=[];
-        if(activePotion) strips.push(`${shopIconSVG("lucky100")}<span>百元幸运药水生效中 · 本次 ¥100 +2% · 剩 ${state.shopLuckyRemaining} 抽</span>`);
-        if(activeChallenge) strips.push(`${shopIconSVG("triple_challenge")}<span>三连挑战 · ${state.shopChallengeSpinsDone}/3 抽 · ≥¥50 ${state.shopChallengeHits}/2</span>`);
-        els.wheelToolActiveBuff.hidden=strips.length===0; els.wheelToolActiveBuff.innerHTML=strips.join(`<span style="width:1px;height:24px;background:rgba(100,90,90,.13)"></span>`);
-        els.wheelToolWarning.hidden=true; els.wheelToolList.innerHTML=""; els.wheelWishSelector.hidden=true;
-
-        if(mode==="warning"){
-          const affordable=affordableWheelToolCodes(),names=affordable.slice(0,3).map(code=>SHOP_ITEMS[code].name).join("、");
-          els.wheelToolTitle.textContent="确定不用道具吗？"; els.wheelToolMessage.textContent="你目前没有已兑换的可选道具，但积分已经足够兑换转盘道具。";
-          els.wheelToolWarning.hidden=false; els.wheelToolWarning.innerHTML=`当前有 <strong>${Math.max(0,Number(state.score||0))} ✦</strong>${names?`，可以兑换 ${escapeHTML(names)}${affordable.length>3?" 等":""}`:""}。如果继续，将不额外兑换新道具。`;
-          els.wheelToolConfirmBtn.disabled=false; els.wheelToolConfirmBtn.textContent="去积分商城看看"; els.wheelToolBareBtn.textContent=activePotion?"保持当前状态 · 直接抽":"不用新道具，直接抽"; return;
+      let skipStars=null;
+      async function triggerWheelFromActionButton(code="plain"){
+        if(state.wheelSpinning||writing||wheelRequests>1)return;
+        vibrate(8);
+        const ready=await loadShopState({silent:false});
+        if(!ready||!await silentSyncBeforeWheelSpin()||!play)return;
+        if(state.isAdmin)return openWheelPreviewPrompt();
+        if(play.pending)return openPendingDecision();
+        if(state.wheelChances<=0)return openWheelPreviewPrompt();
+        const picked=side;
+        const result=await playWrite("spin",code==="duo"?{code,side:picked}:{code});
+        if(!result)return;
+        setLayer(els.wheelToolLayer,false);
+        if(code==="duo"){
+          $("#wheelEnvelope").hidden=false;
+          $("#wheelEnvelope").innerHTML=playIcon("duo")+(picked==="moon"?"月光":"日光");
+          await waitMotion(1350);$("#wheelEnvelope").hidden=true;
+        }else if(code!=="stars"){
+          await animateWheelToPrize(result.prize,result.roll);
+          await waitMotion(260);
         }
-
-        els.wheelToolTitle.textContent="这次要带上哪一种幸运？";
-        els.wheelToolMessage.textContent="三连挑战属于任务层、药水属于持续层；除此之外，一次正式抽奖最多使用 1 个单次道具。";
-        const rows=[];
-        for(const code of SHOP_ONE_SHOT_CODES){
-          if(Number(state.shopInventory?.[code]||0)<=0) continue;
-          const item=SHOP_ITEMS[code],selected=state.wheelToolSelectedCode===code,conflict=code==="no10"&&(activePotion||state.wheelToolUsePotion);
-          rows.push(`<button class="wheel-tool-choice pressable${selected?" selected":""}${conflict?" disabled":""}" data-wheel-tool-code="${code}" type="button"${conflict?" disabled":""}><span class="wheel-tool-choice-icon shop-theme-${item.theme}">${shopIconSVG(code)}</span><span class="wheel-tool-choice-copy"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(conflict?"百元幸运药水生效期间不能使用十元退散":item.desc)} · 库存 ×${Math.max(0,Number(state.shopInventory?.[code]||0))}</small></span><span class="wheel-tool-choice-mark">${selected?"已选择":conflict?"冲突":"选择"}</span></button>`);
-        }
-        if(Number(state.shopInventory?.heartbeat||0)>0){
-          const item=SHOP_ITEMS.heartbeat;
-          rows.push(`<div class="wheel-tool-choice auto-trigger"><span class="wheel-tool-choice-icon shop-theme-${item.theme}">${shopIconSVG("heartbeat")}</span><span class="wheel-tool-choice-copy"><strong>${escapeHTML(item.name)}</strong><small>不需要提前选择 · 本抽若没有使用其它单次卡且结果≤¥30，系统会自动询问 · 库存 ×${Math.max(0,Number(state.shopInventory?.heartbeat||0))}</small></span><span class="wheel-tool-choice-mark">自动询问</span></div>`);
-        }
-        if(Number(state.shopInventory?.lucky100||0)>0&&!activePotion){
-          const item=SHOP_ITEMS.lucky100,selected=state.wheelToolUsePotion,conflict=state.wheelToolSelectedCode==="no10";
-          rows.push(`<button class="wheel-tool-choice potion pressable${selected?" selected":""}${conflict?" disabled":""}" data-wheel-potion-toggle="1" type="button"${conflict?" disabled":""}><span class="wheel-tool-choice-icon shop-theme-${item.theme}">${shopIconSVG("lucky100")}</span><span class="wheel-tool-choice-copy"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(conflict?"已选择十元退散，两种概率道具不能同时使用":item.desc)} · 库存 ×${Math.max(0,Number(state.shopInventory?.lucky100||0))}</small></span><span class="wheel-tool-choice-mark">${selected?"已开启":conflict?"冲突":"开启"}</span></button>`);
-        }
-        if(Number(state.shopInventory?.triple_challenge||0)>0&&!activeChallenge){
-          const item=SHOP_ITEMS.triple_challenge,selected=state.wheelToolUseChallenge;
-          rows.push(`<button class="wheel-tool-choice challenge pressable${selected?" selected":""}" data-wheel-challenge-toggle="1" type="button"><span class="wheel-tool-choice-icon shop-theme-${item.theme}">${shopIconSVG("triple_challenge")}</span><span class="wheel-tool-choice-copy"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.desc)} · 可与药水和单次道具叠加 · 库存 ×${Math.max(0,Number(state.shopInventory?.triple_challenge||0))}</small></span><span class="wheel-tool-choice-mark">${selected?"已开启":"开启"}</span></button>`);
-        }
-        els.wheelToolList.innerHTML=rows.join("");
-        if(state.wheelToolSelectedCode==="wish"){
-          els.wheelWishSelector.hidden=false;
-          els.wheelWishGrid.querySelectorAll("[data-wheel-wish]").forEach(btn=>btn.classList.toggle("selected",Number(btn.dataset.wheelWish)===Number(state.wheelToolWishTarget)));
-        }
-        const hasSelection=!!state.wheelToolSelectedCode||state.wheelToolUsePotion||state.wheelToolUseChallenge;
-        els.wheelToolConfirmBtn.disabled=!hasSelection; els.wheelToolConfirmBtn.textContent=hasSelection?"确认并开始":"请选择道具";
-        els.wheelToolBareBtn.textContent=Number(state.shopInventory?.heartbeat||0)>0?"先直接抽 · 低奖时再决定":"不用单次道具，直接抽";
+        if(state.isAdmin)return;
+        if(result.pending){play.pending=result.pending;openPendingDecision();}
+        else if(code==="stars")revealStars(result);
+        else showWheelResult({...result,title:code==="duo"?"命运双签 · 已到账":code==="heart"?"原奖到账 · 卡片保留":"本次到账"});
+        await Promise.all([loadShopState(),loadAppState({silent:true})]);
       }
-
-      function openWheelToolPrompt(mode="owned") {
-        state.wheelToolPromptMode=mode; state.wheelToolSelectedCode=null; state.wheelToolWishTarget=100; state.wheelToolUsePotion=false; state.wheelToolUseChallenge=false; renderWheelToolPrompt(); setLayer(els.wheelToolLayer,true);
+      async function decide(choice){
+        if(!play?.pending)return;
+        const result=await playWrite("resolve",{id:play.pending.id,choice});
+        if(!result){if(!play?.pending)setLayer(els.wheelDecisionLayer,false);return;}
+        play.pending=null;
+        if(choice==="risk"){
+          els.wheelDecisionIcon.classList.add("coin-flip");
+          await waitMotion(1500);
+          els.wheelDecisionIcon.classList.remove("coin-flip");
+        }
+        setLayer(els.wheelDecisionLayer,false);
+        if(!state.isAdmin)showWheelResult({...result,title:choice==="risk"?"心跳时刻":"原奖到账 · 卡片保留"});
+        await Promise.all([loadShopState(),loadAppState({silent:true})]);
       }
-
-      async function prepareSpinSelection({oneShot=null,wishTarget=null,usePotion=false,useChallenge=false}={}) {
-        const {data,error}=await db.rpc("points_shop_prepare_spin_v2",{p_item_code:oneShot||null,p_param:oneShot==="wish"?Number(wishTarget||100):null,p_activate_potion:!!usePotion,p_activate_challenge:!!useChallenge});
-        if(error) throw error; normalizeShopState(data); state.shopAvailable=true; return data;
-      }
-
-      async function clearLegacyEquippedTool() {
-        if(state.shopAvailable!==true) return;
-        try { await prepareSpinSelection({}); state.shopEquipped=null; state.shopEquippedParam=null; }
-        catch(err){console.debug("clearSpinSelection:",err);}
-      }
-
-      async function spinWithoutNewTool() {
-        setBusy(els.wheelToolBareBtn,true);
-        try { if(state.shopAvailable===true) await prepareSpinSelection({}); setLayer(els.wheelToolLayer,false); await performFormalWheelSpin(); }
-        finally { setBusy(els.wheelToolBareBtn,false); }
-      }
-
-      async function confirmWheelToolChoice() {
-        if(state.wheelToolPromptMode==="warning"){setLayer(els.wheelToolLayer,false);return openShop("products");}
-        const oneShot=state.wheelToolSelectedCode,usePotion=state.wheelToolUsePotion,useChallenge=state.wheelToolUseChallenge;
-        if(!oneShot&&!usePotion&&!useChallenge) return;
-        if(state.shopAvailable!==true) return showToast("商城 v3 数据库尚未启用");
-        setBusy(els.wheelToolConfirmBtn,true);
-        try {
-          await prepareSpinSelection({oneShot,wishTarget:state.wheelToolWishTarget,usePotion,useChallenge});
-          setLayer(els.wheelToolLayer,false); await loadShopState({silent:true}); await performFormalWheelSpin();
-        } catch(err){
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          console.error("confirmWheelToolChoice:",err); const msg=String(err?.message||"");
-          if(/No10 cannot stack/i.test(msg)) showToast("十元退散和百元幸运药水不能同时使用");
-          else showToast(shopMissingError(err)?"商城 v2 数据库尚未启用":"道具暂时没有准备好，请再试一次");
-          await loadShopState({silent:true}); renderWheelToolPrompt();
-        } finally {setBusy(els.wheelToolConfirmBtn,false);}
+      function updateCost(values){
+        const mean=v=>Object.entries(v).reduce((s,[k,p])=>s+Number(k)*p/100,0);
+        const expected=mean(values), diff=expected-mean(state.wheelAdminConfig||values);
+        const high=Object.entries(values).reduce((s,[k,p])=>s+(Number(k)>=50?p:0),0);
+        $("#costForecast").innerHTML=`<div><span>预计每次奖金</span><strong>¥${expected.toFixed(2)}</strong><small>较当前 ${diff>0?"+":""}${diff.toFixed(2)} 元</small></div><div><span>10 次约 ¥${+(expected*10).toFixed(2)}</span><span>30 次约 ¥${+(expected*30).toFixed(2)}</span><small>≥ ¥50 占 ${high}% · ¥100 占 ${values[100]}%</small></div>`;
       }
 
       // -------------------- Lucky wheel --------------------
-      const WHEEL_DEFAULT_PROBABILITIES = {
-        10: 10,
-        20: 30,
-        30: 30,
-        50: 12,
-        60: 10,
-        80: 5,
-        100: 3
-      };
+      const WHEEL_DEFAULT_PROBABILITIES = Object.freeze({
+        10: 15, 20: 35, 30: 30, 50: 9, 60: 6, 80: 3, 100: 2
+      });
       const WHEEL_PROBABILITY_AMOUNTS = [10, 20, 30, 50, 60, 80, 100];
 
       function wheelProbabilityInputs() {
@@ -1585,6 +1202,7 @@ if(window.PointsStartup.canStart()){try{
 
       function updateWheelProbabilityTotal() {
         const values = readWheelProbabilityInputs();
+        updateCost(values);
         const total = Object.values(values).reduce((sum, value) => sum + Number(value || 0), 0);
         const valid = total === 100
           && Object.values(values).every(value => Number.isInteger(value) && value >= 0 && value <= 100);
@@ -1734,6 +1352,7 @@ if(window.PointsStartup.canStart()){try{
             config[Number(row.amount)] = Number(row.probability_bp) / 100;
           }
           state.wheelAdminConfig = config;
+          renderWheelVisualFrame(config);
           setWheelProbabilityInputs(config);
           return true;
         } catch (err) {
@@ -1747,7 +1366,7 @@ if(window.PointsStartup.canStart()){try{
         if (!state.isAdmin) return showToast("这个入口只有管理员可以使用");
         setBusy(els.openWheelProbabilityBtn, true);
         try {
-        const ok = await loadAdminWheelProbability();
+        const [ok] = await Promise.all([loadAdminWheelProbability(),loadShopState()]);
         if (ok && state.isAdmin && els.settingsLayer.classList.contains("open")) {
           setLayer(els.settingsLayer, false); setLayer(els.wheelProbabilityLayer, true);
         }
@@ -1813,6 +1432,7 @@ if(window.PointsStartup.canStart()){try{
             config[Number(row.amount)] = Number(row.probability_bp) / 100;
           }
           state.wheelAdminConfig = config;
+          renderWheelVisualFrame(config);
           setWheelProbabilityInputs(config);
           vibrate(16);
           showToast("🎠 新概率已经保存并生效");
@@ -1824,9 +1444,9 @@ if(window.PointsStartup.canStart()){try{
           const code = String(err?.code || "");
           const diagnostic = `${code} ${message} ${details} ${hint}`;
           if (/PGRST202|schema cache|Could not find|function .*points_admin_set_wheel_probabilities_v2.*does not exist/i.test(diagnostic)) {
-            showToast("数据库缺少 v2 概率函数，请运行 v2.4 数据库更新 SQL");
+            showToast("服务暂未就绪，请稍后再试");
           } else if (/sum|10000|probability|config/i.test(diagnostic)) {
-            showToast("数据库拒绝了概率配置，请确认已运行 v2.4 数据库更新 SQL");
+            showToast("服务暂未就绪，请稍后再试");
           } else if (/Admin only|permission|not authorized|JWT/i.test(diagnostic)) {
             showToast("管理员权限校验失败，请重新登录管理员后再试");
           } else {
@@ -1894,19 +1514,13 @@ if(window.PointsStartup.canStart()){try{
         setLayer(els.wheelPreviewLayer, true);
       }
 
-      // The wheel's ordinary visual profile is intentionally fixed.
-      // Admin probability edits affect the real database odds only; they do NOT resize the wheel.
-      // Only a temporary shop tool may morph the visible sectors for that spin.
-      const WHEEL_VISUAL_BASE = Object.freeze({
-        10: 10, 20: 30, 30: 30, 50: 12, 60: 10, 80: 5, 100: 3
-      });
+      const WHEEL_VISUAL_BASE = WHEEL_DEFAULT_PROBABILITIES;
       const WHEEL_VISUAL_COLORS = Object.freeze({
         10: "#f7d2df", 20: "#ffe2a8", 30: "#cfe4fb", 50: "#f8d9bc",
         60: "#dfd3f5", 80: "#cfe9df", 100: "#f5bdcf"
       });
       const WHEEL_VISUAL_AMOUNTS = [10,20,30,50,60,80,100];
       const WHEEL_VISUAL_LABEL_RADIUS = 31;
-      const WHEEL_LUCKY100_VISUAL_SHIFT = 2; // percentage points: 3% -> 5%, taken from ¥10
 
       function cloneWheelVisualProbabilities(source = WHEEL_VISUAL_BASE) {
         return Object.fromEntries(WHEEL_VISUAL_AMOUNTS.map(amount => [amount, Math.max(0, Number(source?.[amount] || 0))]));
@@ -1920,58 +1534,6 @@ if(window.PointsStartup.canStart()){try{
           WHEEL_VISUAL_AMOUNTS.forEach(amount => { p[amount] = p[amount] * 100 / total; });
         }
         return p;
-      }
-
-      function wheelVisualWithPotion(source) {
-        const p = cloneWheelVisualProbabilities(source);
-        const shift = Math.min(WHEEL_LUCKY100_VISUAL_SHIFT, p[10]);
-        p[10] -= shift;
-        p[100] += shift;
-        return p;
-      }
-
-      function wheelVisualApplyOneShot(source, modifier) {
-        const p = cloneWheelVisualProbabilities(source);
-        if (modifier === "shield30") {
-          p[30] += p[10] + p[20];
-          p[10] = 0; p[20] = 0;
-          return p;
-        }
-        if (modifier === "upgrade") {
-          const out = Object.fromEntries(WHEEL_VISUAL_AMOUNTS.map(a => [a, 0]));
-          const map = {10:20,20:30,30:50,50:50,60:60,80:80,100:100};
-          WHEEL_VISUAL_AMOUNTS.forEach(amount => { out[map[amount]] += p[amount]; });
-          return out;
-        }
-        if (modifier === "double_pick") {
-          // Two independent draws, keeping the larger result: P(max=x)=F(x)^2-F(prev)^2.
-          const out = Object.fromEntries(WHEEL_VISUAL_AMOUNTS.map(a => [a, 0]));
-          let cumulative = 0;
-          let previousSquared = 0;
-          WHEEL_VISUAL_AMOUNTS.forEach(amount => {
-            cumulative += p[amount] / 100;
-            const squared = cumulative * cumulative;
-            out[amount] = (squared - previousSquared) * 100;
-            previousSquared = squared;
-          });
-          return out;
-        }
-        if (modifier === "no10") {
-          const shift = Math.min(10, p[10]);
-          p[10] -= shift;
-          const others = WHEEL_VISUAL_AMOUNTS.filter(a => a !== 10);
-          const totalOther = others.reduce((sum,a) => sum + p[a], 0);
-          if (shift > 0 && totalOther > 0) others.forEach(a => { p[a] += shift * p[a] / totalOther; });
-          return p;
-        }
-        return p;
-      }
-
-      function effectiveWheelVisualProbabilities(modifier = null, luckyActive = false) {
-        let p = cloneWheelVisualProbabilities(WHEEL_VISUAL_BASE);
-        if (luckyActive) p = wheelVisualWithPotion(p);
-        p = wheelVisualApplyOneShot(p, modifier);
-        return normalizeWheelVisualProbabilities(p);
       }
 
       function buildWheelVisualSegments(probabilities) {
@@ -2016,7 +1578,8 @@ if(window.PointsStartup.canStart()){try{
           const [start, end] = segments[amount];
           const mid = (start + end) / 2;
           const rad = mid * Math.PI / 180;
-          const radius = probability < 4 ? 29.7 : (probability < 7 ? 30.3 : WHEEL_VISUAL_LABEL_RADIUS);
+          // Keep the original horizontal labels, staggering adjacent narrow prizes.
+          const radius = probability < 4 ? (amount === 80 ? 25 : 32) : WHEEL_VISUAL_LABEL_RADIUS;
           const left = 50 + Math.sin(rad) * radius;
           const top = 50 - Math.cos(rad) * radius;
           const font = Math.max(6.8, Math.min(13.5, 7 + probability * .22));
@@ -2027,66 +1590,6 @@ if(window.PointsStartup.canStart()){try{
         });
         state.wheelVisualProbabilities = p;
         state.wheelVisualSegments = segments;
-      }
-
-      function wheelVisualProfilesEqual(a, b) {
-        return WHEEL_VISUAL_AMOUNTS.every(amount => Math.abs(Number(a?.[amount] || 0) - Number(b?.[amount] || 0)) < .001);
-      }
-
-      async function animateWheelVisualProfile(target, { duration = 620 } = {}) {
-        const targetP = normalizeWheelVisualProbabilities(target);
-        const startP = normalizeWheelVisualProbabilities(state.wheelVisualProbabilities || WHEEL_VISUAL_BASE);
-        if (wheelVisualProfilesEqual(startP, targetP)) {
-          renderWheelVisualFrame(targetP);
-          return;
-        }
-        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-        const actualDuration = reduced ? 0 : duration;
-        if (!actualDuration) { renderWheelVisualFrame(targetP); return; }
-        els.wheelDisk?.classList.add("probability-morphing");
-        let frameId = 0;
-        try { await runtime.bounded(() => new Promise(resolve => {
-          const started = performance.now();
-          const frame = now => {
-            const raw = Math.min(1, (now - started) / actualDuration);
-            const t = 1 - Math.pow(1 - raw, 3);
-            const current = {};
-            WHEEL_VISUAL_AMOUNTS.forEach(amount => {
-              current[amount] = startP[amount] + (targetP[amount] - startP[amount]) * t;
-            });
-            renderWheelVisualFrame(current);
-            if (raw < 1) frameId = requestAnimationFrame(frame);
-            else resolve();
-          };
-          frameId = requestAnimationFrame(frame);
-        }), actualDuration + 1500); }
-        catch (_) { cancelAnimationFrame(frameId); }
-        els.wheelDisk?.classList.remove("probability-morphing");
-        renderWheelVisualFrame(targetP);
-      }
-
-      function setWishVisualHighlight(target = null) {
-        WHEEL_VISUAL_AMOUNTS.forEach(amount => wheelVisualLabelElement(amount)?.classList.toggle("wish-target", Number(target) === amount));
-      }
-
-      async function prepareWheelVisualForCurrentTool() {
-        const modifier = ["shield30","upgrade","double_pick","no10"].includes(String(state.shopEquipped || "")) ? String(state.shopEquipped) : null;
-        const luckyActive = Number(state.shopLuckyRemaining || 0) > 0;
-        const wishTarget = state.shopEquipped === "wish" ? Number(state.shopEquippedParam || 100) : null;
-        setWishVisualHighlight(wishTarget);
-        const target = effectiveWheelVisualProbabilities(modifier, luckyActive);
-        const hasTemporaryVisual = !!modifier || luckyActive;
-        state.wheelVisualProfileKey = hasTemporaryVisual ? `${modifier || "none"}:${luckyActive ? "lucky2" : "plain"}` : "base";
-        state.wheelVisualRestorePending = hasTemporaryVisual || !!wishTarget;
-        await animateWheelVisualProfile(target);
-      }
-
-      function restoreWheelVisualProfile({ immediate = false } = {}) {
-        state.wheelVisualProfileKey = "base";
-        state.wheelVisualRestorePending = false;
-        setWishVisualHighlight(null);
-        if (immediate) renderWheelVisualFrame(WHEEL_VISUAL_BASE);
-        else void animateWheelVisualProfile(WHEEL_VISUAL_BASE, { duration: 560 });
       }
 
       function wheelAngleForPrize(prize, roll) {
@@ -2140,150 +1643,6 @@ if(window.PointsStartup.canStart()){try{
         }
       }
 
-      function showWheelResult({ prize, preview, cashBefore = 0, cashAfter = 0, modifier = null, firstPrize = null, secondPrize = null, luckyRemaining = null, luckyApplied = false, spinPayout = null, bonusAmount = 0, wishTarget = null, chanceRefunded = false, decisionType = null, decisionChoice = null, challengeCompleted = false, challengeWon = false, challengeBonus = 0, challengeActive = false, challengeSpinsDone = 0, challengeHits = 0 }) {
-        const credited = Number(prize || 0);
-        const mainAmount = Number(spinPayout ?? credited);
-        const first = Number(firstPrize ?? mainAmount);
-        const second = secondPrize == null ? null : Number(secondPrize);
-        els.wheelResultPrize.textContent = `¥${mainAmount}`;
-        els.wheelDoubleResult.hidden = true;
-        els.wheelDoubleCardA.classList.remove("selected");
-        els.wheelDoubleCardB.classList.remove("selected");
-        els.wheelResultExtra.hidden = true;
-        els.wheelResultExtra.innerHTML = "";
-
-        const luckyCopy = luckyApplied ? (Number(luckyRemaining) > 0 ? ` · 药水剩 ${Number(luckyRemaining)} 抽` : " · 本次后药水已用完") : "";
-
-        if (preview) {
-          els.wheelResultIcon.textContent = mainAmount >= 80 ? "✨" : "🎀";
-          els.wheelResultTitle.textContent = `试玩转到了 ¥${mainAmount} ♡`;
-          els.wheelResultMessage.textContent = "这次是快乐试玩，所以不会计入可提现余额，也不会留下中奖记录～下次用正式机会把好运带回家吧 ✨";
-          els.wheelResultDoneBtn.textContent = "好耶，记住好运 ♡";
-        } else if (modifier === "double_pick" && second != null) {
-          els.wheelResultIcon.textContent = "✦";
-          els.wheelResultTitle.textContent = "命运二选一结果 ♡";
-          els.wheelDoubleResult.hidden = false;
-          els.wheelDoublePrizeA.textContent = `¥${first}`;
-          els.wheelDoublePrizeB.textContent = `¥${second}`;
-          if (first >= second) els.wheelDoubleCardA.classList.add("selected");
-          if (second >= first) els.wheelDoubleCardB.classList.add("selected");
-          els.wheelDoubleChoice.textContent = `已自动选择更高奖励 ¥${mainAmount}`;
-          els.wheelResultMessage.textContent = `一次正式机会产生两个结果，系统已经自动把更高的 ¥${mainAmount} 存进小金库。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy} ✨`;
-          els.wheelResultDoneBtn.textContent = "收下更幸运的那个 ✦";
-        } else if (modifier === "shield30") {
-          els.wheelResultIcon.textContent = "✦";
-          els.wheelResultTitle.textContent = "小幸运护盾生效 ♡";
-          els.wheelResultMessage.textContent = first < 30 ? `原本抽到 ¥${first}，护盾已经自动保底到 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy} ✨` : `这次原本就是 ¥${first}，护盾没有改动奖励。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy} ✨`;
-          els.wheelResultDoneBtn.textContent = "开心收下 ✦";
-        } else if (modifier === "upgrade") {
-          els.wheelResultIcon.textContent = "↗";
-          els.wheelResultTitle.textContent = "奖励升级成功 ♡";
-          els.wheelResultMessage.textContent = mainAmount > first ? `原结果 ¥${first} 已自动升级为 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy} ✨` : `这次抽到 ¥${first}，已经高于升级范围，奖励保持不变。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy} ✨`;
-          els.wheelResultDoneBtn.textContent = "开心收下 ✦";
-        } else if (modifier === "wish") {
-          const hit = Number(bonusAmount || 0) > 0;
-          els.wheelResultIcon.textContent = hit ? "✦" : "☆";
-          els.wheelResultTitle.textContent = hit ? "愿望成真了 ♡" : "这次愿望擦肩而过";
-          els.wheelResultMessage.textContent = hit ? `你许愿 ¥${wishTarget}，转盘真的正好命中！原奖励 ¥${first}，许愿额外 +¥${bonusAmount}，本次共获得 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy} ✨` : `你许愿 ¥${wishTarget}，这次转到了 ¥${first}。许愿卡已经使用，但没有额外奖励。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy}。`;
-          els.wheelResultDoneBtn.textContent = hit ? "收下愿望 ✦" : "下次一定会中 ✨";
-        } else if (modifier === "no10") {
-          els.wheelResultIcon.textContent = "✧";
-          els.wheelResultTitle.textContent = "十元退散生效 ♡";
-          els.wheelResultMessage.textContent = `本次抽奖已经移除了基础盘面中的 ¥10 档概率，最后获得 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter} ✨`;
-          els.wheelResultDoneBtn.textContent = "收下好运 ✦";
-        } else if (modifier === "return10") {
-          els.wheelResultIcon.textContent = chanceRefunded ? "↻" : "✦";
-          els.wheelResultTitle.textContent = chanceRefunded ? "幸运返场触发！" : "幸运返场卡已使用";
-          els.wheelResultMessage.textContent = chanceRefunded ? `本次抽到 ¥10，¥10 已正常到账，同时正式机会已经返还 1 次。可提现余额 ¥${cashBefore} → ¥${cashAfter} ✨` : `本次获得 ¥${mainAmount}，没有触发 ¥10 返场条件。可提现余额 ¥${cashBefore} → ¥${cashAfter}。`;
-          els.wheelResultDoneBtn.textContent = chanceRefunded ? "再给好运一次机会 ♡" : "开心收下";
-        } else if (modifier === "restart" || decisionType === "restart") {
-          const rerolled = decisionChoice === "reroll" && second != null;
-          els.wheelResultIcon.textContent = "↻";
-          els.wheelResultTitle.textContent = rerolled ? "命运已经重写 ♡" : "稳稳收下这一次";
-          els.wheelResultMessage.textContent = rerolled ? `第一次是 ¥${first}，你选择重启命运，第二次抽到 ¥${second}。第二个结果必须接受，本次最终获得 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy}。` : `第一次是 ¥${first}，你决定不再重抽，稳稳收下 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy}。`;
-          els.wheelResultDoneBtn.textContent = "接受这次命运 ✦";
-        } else if (decisionType === "heartbeat") {
-          const risked = decisionChoice === "risk_win" || decisionChoice === "risk_lose";
-          els.wheelResultIcon.textContent = risked ? "♡" : "✦";
-          els.wheelResultTitle.textContent = decisionChoice === "risk_win" ? "心跳一搏 · 翻倍成功！" : decisionChoice === "risk_lose" ? "心跳一搏 · 这次回落" : "稳稳收下 ♡";
-          els.wheelResultMessage.textContent = decisionChoice === "risk_win" ? `原结果 ¥${first}，心跳一搏成功翻倍，本次获得 ¥${mainAmount}！可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy}。` : decisionChoice === "risk_lose" ? `原结果 ¥${first}，这次心跳一搏落在减半结果，本次获得 ¥${mainAmount}。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy}。` : `你选择不使用心跳翻倍卡，¥${mainAmount} 正常到账，道具没有消耗。可提现余额 ¥${cashBefore} → ¥${cashAfter}${luckyCopy}。`;
-          els.wheelResultDoneBtn.textContent = "心跳结束 ♡";
-        } else {
-          els.wheelResultIcon.textContent = mainAmount >= 80 ? "🎉" : "💛";
-          els.wheelResultTitle.textContent = "恭喜宝宝抽中啦 ♡";
-          els.wheelResultMessage.textContent = `可提现余额 ¥${cashBefore} → ¥${cashAfter} ✨ 这次好运已经正式存进小金库啦！${luckyCopy}`;
-          els.wheelResultDoneBtn.textContent = "开心收下 ✨";
-        }
-
-        if (challengeCompleted) {
-          els.wheelResultExtra.hidden = false;
-          els.wheelResultExtra.innerHTML = challengeWon ? `<strong>🔥 三连挑战完成</strong><br>3 抽里至少 2 次达到 ¥50，额外奖励 <b>+¥${Number(challengeBonus || 20)}</b> 已一起进入小金库。` : `<strong>三连挑战结束</strong><br>这组三抽没有达到 2 次 ¥50，不过下一张挑战卡还可以再来一次 ♡`;
-        } else if (challengeActive) {
-          els.wheelResultExtra.hidden = false;
-          els.wheelResultExtra.innerHTML = `<strong>🔥 三连挑战继续</strong><br>已完成 ${Number(challengeSpinsDone || 0)}/3 抽 · ≥¥50 已命中 ${Number(challengeHits || 0)}/2。`;
-        }
-        setLayer(els.wheelResultLayer, true);
-      }
-
-      function openPendingDecision(pending) {
-        if (!pending) return;
-        const type = String(pending.type || pending.pending_type || ""), amount = Number(pending.initial_prize || pending.prize_amount || 0);
-        state.shopPendingSpin = { type, initial_prize: amount, initial_roll: Number(pending.initial_roll || pending.roll || 0) };
-        els.wheelDecisionPrize.textContent = `¥${amount}`;
-        els.wheelDecisionOdds.hidden = true;
-        if (type === "restart") {
-          els.wheelDecisionIcon.textContent = "↻";
-          els.wheelDecisionTitle.textContent = "命运重启 · 要改写结果吗？";
-          els.wheelDecisionMessage.textContent = `这一抽是 ¥${amount}。你可以稳稳收下，也可以放弃它重新抽一次；一旦重抽，第二个结果必须接受，可能更高，也可能更低。`;
-          els.wheelDecisionRiskBtn.textContent = "重新抽一次";
-          els.wheelDecisionAcceptBtn.textContent = `稳稳收下 ¥${amount}`;
-        } else {
-          els.wheelDecisionIcon.textContent = "♡";
-          els.wheelDecisionTitle.textContent = "心跳时刻 · 要搏一把吗？";
-          els.wheelDecisionMessage.textContent = "你背包里的心跳翻倍卡现在可以使用。只有真的选择“心跳一搏”才会消耗这张卡。";
-          els.wheelDecisionOdds.hidden = false;
-          els.wheelDecisionOdds.innerHTML = `<strong>50%</strong> → ¥${amount * 2}<br><strong>50%</strong> → ¥${amount / 2}`;
-          els.wheelDecisionRiskBtn.textContent = "心跳一搏";
-          els.wheelDecisionAcceptBtn.textContent = `稳稳收下 ¥${amount}`;
-        }
-        setLayer(els.wheelDecisionLayer, true);
-      }
-
-      async function resolvePendingWheelDecision(choice) {
-        if (!state.shopPendingSpin) return;
-        const type = String(state.shopPendingSpin.type || ""), cashBefore = Number(state.wheelCashBalance || 0), firstPrize = Number(state.shopPendingSpin.initial_prize || 0);
-        setBusy(els.wheelDecisionRiskBtn, true); setBusy(els.wheelDecisionAcceptBtn, true);
-        try {
-          const { data, error } = await db.rpc("points_shop_resolve_pending_spin_v2", { p_choice: choice });
-          if (error) throw error;
-          const row = Array.isArray(data) ? data[0] : data;
-          setLayer(els.wheelDecisionLayer, false);
-          if (type === "restart" && choice === "reroll" && row?.second_prize != null) {
-            await animateWheelToPrize(Number(row.visual_prize ?? row.second_prize), Number(row.roll ?? row.second_roll));
-          }
-          state.wheelChances = Number(row?.spin_chances ?? state.wheelChances);
-          state.wheelCashBalance = Number(row?.cash_balance ?? cashBefore + Number(row?.prize_amount || 0));
-          state.wheelUpdatedAt = row?.wheel_updated_at ?? new Date().toISOString();
-          state.overviewLoadedAt = 0; state.shopPendingSpin = null;
-          renderPrimaryMetric(); await silentSyncAfterWheelSpin(); await loadShopState({ silent: true }); renderWheelItemNotice(); renderWheelChallengeProgress();
-          showWheelResult({
-            prize:Number(row?.prize_amount||0), spinPayout:Number(row?.spin_payout ?? row?.prize_amount ?? 0), preview:false, cashBefore, cashAfter:state.wheelCashBalance,
-            modifier:String(row?.modifier||"")||null, firstPrize:Number(row?.first_prize??firstPrize), secondPrize:row?.second_prize==null?null:Number(row.second_prize),
-            luckyRemaining:Number(row?.lucky100_remaining??state.shopLuckyRemaining), luckyApplied:row?.lucky100_applied===true,
-            bonusAmount:Number(row?.bonus_amount||0), wishTarget:row?.wish_target, chanceRefunded:row?.chance_refunded===true,
-            decisionType:String(row?.decision_type||type)||type, decisionChoice:String(row?.decision_choice||""),
-            challengeCompleted:row?.challenge_completed===true, challengeWon:row?.challenge_won===true, challengeBonus:Number(row?.challenge_bonus||0),
-            challengeActive:row?.challenge_active===true, challengeSpinsDone:Number(row?.challenge_spins_done||0), challengeHits:Number(row?.challenge_hits||0)
-          });
-          if (state.overviewMode !== "closed") await loadOverviewData(true);
-        } catch (err) {
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          console.error("resolvePendingWheelDecision:", err);
-          showToast(shopMissingError(err) ? "请先运行积分商城 v2 数据库迁移 SQL" : "这次决定没有保存成功，请再试一次");
-          await loadShopState({ silent: true });
-        } finally { setBusy(els.wheelDecisionRiskBtn, false); setBusy(els.wheelDecisionAcceptBtn, false); }
-      }
-
       async function silentSyncBeforeWheelSpin() {
         try {
           const [scoreRes, wheelRes] = await Promise.all([db.rpc("points_get_state"), db.rpc("points_get_wheel_state")]);
@@ -2294,67 +1653,10 @@ if(window.PointsStartup.canStart()){try{
       }
 
       async function silentSyncAfterWheelSpin() { try { await loadAppState({ silent: true }); } catch (err) { console.debug("silentSyncAfterWheelSpin:", err); } }
-
-      async function performFormalWheelSpin() {
-        if (state.wheelSpinning) return;
-        if (state.isAdmin) return openWheelPreviewPrompt();
-        if (state.shopPendingSpin) return openPendingDecision(state.shopPendingSpin);
-        if (state.wheelChances <= 0) return openWheelPreviewPrompt();
-        const cashBefore = Number(state.wheelCashBalance || 0);
-        try {
-          await prepareWheelVisualForCurrentTool();
-          let row = null, usedV2 = false;
-          if (state.shopAvailable !== false) {
-            const { data, error } = await db.rpc("points_shop_spin_wheel_v2");
-            if (error) { if (!shopMissingError(error)) throw error; state.shopAvailable = false; }
-            else { row = Array.isArray(data) ? data[0] : data; state.shopAvailable = true; usedV2 = true; }
-          }
-          if (!row) {
-            const { data, error } = await db.rpc("points_spin_wheel"); if (error) throw error; row = Array.isArray(data) ? data[0] : data;
-          }
-
-          const visualPrize = Number(row?.visual_prize ?? row?.prize_amount ?? 0), roll = Number(row?.roll);
-          state.wheelChances = Number(row?.spin_chances ?? Math.max(0, state.wheelChances - 1));
-          state.wheelCashBalance = Number(row?.cash_balance ?? state.wheelCashBalance);
-          state.wheelUpdatedAt = row?.wheel_updated_at ?? new Date().toISOString();
-          state.overviewLoadedAt = 0; renderPrimaryMetric();
-          await animateWheelToPrize(visualPrize, roll); renderPrimaryMetric();
-
-          if (usedV2 && String(row?.status || "") === "pending") {
-            await loadShopState({ silent: true }); renderWheelItemNotice(); renderWheelChallengeProgress();
-            openPendingDecision({ type: row.pending_type, initial_prize: visualPrize, initial_roll: roll });
-            return;
-          }
-
-          await silentSyncAfterWheelSpin(); if (usedV2) await loadShopState({ silent: true }); renderWheelItemNotice(); renderWheelChallengeProgress();
-          const modifier = usedV2 ? String(row?.modifier || "") || null : null;
-          showWheelResult({
-            prize:Number(row?.prize_amount||0), spinPayout:Number(row?.spin_payout ?? row?.prize_amount ?? 0), preview:false, cashBefore, cashAfter:state.wheelCashBalance,
-            modifier, firstPrize:usedV2?Number(row?.first_prize??visualPrize):visualPrize, secondPrize:usedV2&&row?.second_prize!=null?Number(row.second_prize):null,
-            luckyRemaining:usedV2?Number(row?.lucky100_remaining??state.shopLuckyRemaining):null, luckyApplied:usedV2&&row?.lucky100_applied===true,
-            bonusAmount:usedV2?Number(row?.bonus_amount||0):0, wishTarget:usedV2?row?.wish_target:null, chanceRefunded:usedV2&&row?.chance_refunded===true,
-            decisionType:usedV2?String(row?.decision_type||"")||null:null, decisionChoice:usedV2?String(row?.decision_choice||""):null,
-            challengeCompleted:usedV2&&row?.challenge_completed===true, challengeWon:usedV2&&row?.challenge_won===true, challengeBonus:usedV2?Number(row?.challenge_bonus||0):0,
-            challengeActive:usedV2&&row?.challenge_active===true, challengeSpinsDone:usedV2?Number(row?.challenge_spins_done||0):0, challengeHits:usedV2?Number(row?.challenge_hits||0):0
-          });
-          if (state.overviewMode !== "closed") await loadOverviewData(true);
-        } catch (err) {
-          if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
-          if (state.wheelVisualRestorePending) restoreWheelVisualProfile();
-          console.error("performFormalWheelSpin:", err); const message = String(err?.message || "");
-          if (/Pending spin/i.test(message)) { await loadShopState({ silent: true }); if (state.shopPendingSpin) openPendingDecision(state.shopPendingSpin); }
-          else if (/No wheel chance/i.test(message)) { await loadAppState({ silent: true }); openWheelPreviewPrompt(); }
-          else if (/Guest mode required|permission/i.test(message)) { await refreshAuthState(); openWheelPreviewPrompt(); }
-          else if (/PGRST202|schema cache|Could not find/i.test(message)) showToast("请先运行积分商城 v3 数据库迁移 SQL");
-          else showToast("转盘暂时没有转起来，再试一次吧");
-        }
-      }
-
       async function performPreviewWheelSpin() {
         if (state.wheelSpinning) return;
         setBusy(els.wheelPreviewConfirmBtn, true);
         try {
-          if (state.wheelVisualProfileKey !== "base") restoreWheelVisualProfile({ immediate: true });
           const { data, error } = await db.rpc("points_preview_wheel");
           if (error) throw error;
           const row = Array.isArray(data) ? data[0] : data;
@@ -2368,7 +1670,7 @@ if(window.PointsStartup.canStart()){try{
           if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
           console.error("performPreviewWheelSpin:", err);
           showToast(/PGRST202|schema cache|Could not find/i.test(String(err?.message || ""))
-            ? "请先运行 v2.0 数据库迁移 SQL"
+            ? "服务暂未就绪，请稍后再试"
             : "试玩转盘暂时没有转起来");
         } finally {
           setBusy(els.wheelPreviewConfirmBtn, false);
@@ -2417,7 +1719,7 @@ if(window.PointsStartup.canStart()){try{
             await refreshAuthState();
             showToast("当前不是游客模式，不能申请提现");
           } else if (/PGRST202|schema cache|Could not find/i.test(message)) {
-            showToast("请先运行 v2.0 数据库迁移 SQL");
+            showToast("服务暂未就绪，请稍后再试");
           } else showToast("提现申请提交失败");
         } finally {
           setBusy(els.wheelWithdrawConfirmBtn, false);
@@ -2513,7 +1815,7 @@ if(window.PointsStartup.canStart()){try{
         } catch (err) {
           console.error("loadOverviewData:", err);
           showToast(/points_get_withdrawals|PGRST202|schema cache|Could not find/i.test(String(err?.message || ""))
-            ? "请先运行 v2.0 数据库迁移 SQL"
+            ? "服务暂未就绪，请稍后再试"
             : "读取总览失败");
         }
       }
@@ -2906,7 +2208,7 @@ if(window.PointsStartup.canStart()){try{
           btn.type = "button";
           btn.className = "day pressable";
           btn.dataset.dateKey = key;
-          btn.setAttribute("aria-label", `${month.getMonth()+1}月${day}日，加分 ${movement.up}，扣分 ${movement.down}，兑换转盘机会 ${movement.rewardChance} 次，直接兑换现金 ${movement.rewardCash} 元，转盘中奖 ${movement.wheelWin} 元，提现申请 ${movement.withdrawal} 元`);
+          btn.setAttribute("aria-label", `${month.getMonth()+1}月${day}日，加分 ${movement.up}，扣分 ${movement.down}，兑换转盘机会 ${movement.rewardChance} 次${movement.rewardCash ? "，历史兑换现金 "+movement.rewardCash+" 元" : ""}，转盘中奖 ${movement.wheelWin} 元，提现申请 ${movement.withdrawal} 元`);
           if (sameDay(d, today)) btn.classList.add("today");
           if (state.selectedDayKey === key) btn.classList.add("selected");
 
@@ -3006,7 +2308,7 @@ if(window.PointsStartup.canStart()){try{
           return `<li class="wheel-history-static">${inner}</li>`;
         }
         const cancelWithdrawal = recordType === "withdrawal" && pending;
-        const actionLabel = cancelWithdrawal ? "取消提现" : "删除";
+        const actionLabel = cancelWithdrawal ? "取消提现" : "隐藏";
         const actionClass = cancelWithdrawal ? " cancel" : "";
         return `<li class="wheel-history-swipe" data-record-type="${escapeHTML(recordType)}" data-record-id="${escapeHTML(numericId)}" data-record-amount="${escapeHTML(amount)}">
           <button aria-label="${escapeHTML(actionLabel)}" class="wheel-history-action${actionClass}" data-wheel-history-manage type="button">${escapeHTML(actionLabel)}</button>
@@ -3064,10 +2366,10 @@ if(window.PointsStartup.canStart()){try{
         const settledRows = withdrawals.filter(row => String(row.status) === "settled");
         const pendingAmount = pendingRows.reduce((sum, row) => sum + Math.max(0, Number(row.amount ?? 0)), 0);
         const visibleSettledAmount = settledRows.reduce((sum, row) => sum + Math.max(0, Number(row.amount ?? 0)), 0);
-        // 累计中奖 / 已兑现与当前可见历史保持同一数据源。
-        // 管理员软删除历史后，loadOverviewData(true) 会刷新列表，这两个统计同步变化。
-        const won = visibleWon;
-        const settledAmount = visibleSettledAmount;
+
+
+        const won = state.wheelTotals?.total_won ?? visibleWon;
+        const settledAmount = state.wheelTotals?.total_settled ?? visibleSettledAmount;
 
         els.wheelAssetsTitle.textContent = state.isAdmin ? "游客 · 大转盘资产" : "大转盘资产";
         els.wheelOverviewCash.textContent = `¥${Math.max(0, Number(state.wheelCashBalance ?? 0))}`;
@@ -3084,11 +2386,11 @@ if(window.PointsStartup.canStart()){try{
         els.withdrawalNotice.classList.toggle("admin-pending", state.isAdmin && pendingRows.length > 0);
         if (pendingRows.length) {
           if (state.isAdmin) {
-            els.withdrawalNoticeTitle.textContent = `🔔 游客有 ${pendingRows.length} 笔提现待兑现 · 共 ¥${pendingAmount}`;
+            els.withdrawalNoticeTitle.textContent = `宝宝有 ${pendingRows.length} 笔提现待兑现 · 共 ¥${pendingAmount}`;
             els.withdrawalNoticeCopy.textContent = "请及时实际完成兑现；点击“已经兑现”后，这笔申请才会从待办移除。";
             els.pendingWithdrawalList.innerHTML = pendingRows.map(row => `<div class="pending-withdrawal-item"><span><strong>提现 ¥${escapeHTML(row.amount)}</strong><small>${escapeHTML(formatDateShort(row.requested_at))} · ${escapeHTML(formatTime(row.requested_at))}</small></span><button class="settle-withdrawal-button pressable" type="button" data-settle-withdrawal="${escapeHTML(row.id)}">已经兑现</button></div>`).join("");
           } else {
-            els.withdrawalNoticeTitle.textContent = `⏳ 已有 ${pendingRows.length} 笔提现申请等待兑现 · 共 ¥${pendingAmount}`;
+            els.withdrawalNoticeTitle.textContent = `已有 ${pendingRows.length} 笔提现申请等待兑现 · 共 ¥${pendingAmount}`;
             els.withdrawalNoticeCopy.textContent = "管理员兑现后，这里会自动取消待处理状态，并在历史中提示你查收。";
             els.pendingWithdrawalList.innerHTML = "";
           }
@@ -3197,13 +2499,13 @@ if(window.PointsStartup.canStart()){try{
           vibrate(14);
           showToast(operation === "withdrawal_cancelled"
             ? `↩️ 已取消 ¥${amount} 提现，金额已退回可提现余额`
-            : "记录已删除");
+            : "记录已隐藏，累计金额不变");
         } catch (err) {
           if (runtime.unknownWrite(err)) { showToast(runtime.uncertainMessage); return; }
           console.error("manageWheelHistoryRecord:", err);
           const diagnostic = `${err?.code || ""} ${err?.message || ""} ${err?.details || ""}`;
           if (/PGRST202|schema cache|Could not find|points_admin_manage_wheel_record/i.test(diagnostic)) {
-            showToast("请先运行 v2.3 历史记录管理 SQL");
+            showToast("服务暂未就绪，请稍后再试");
           } else if (/Admin permission|required|permission/i.test(diagnostic)) {
             await refreshAuthState();
             showToast("管理员权限已失效");
@@ -3584,15 +2886,7 @@ if(window.PointsStartup.canStart()){try{
       logout = guardAction(logout, "logout");
       confirmChange = guardAction(confirmChange, "score-change");
       confirmWheelAdjust = guardAction(confirmWheelAdjust, "wheel-adjust");
-      purchaseShopItem = guardAction(purchaseShopItem, "shop-purchase");
-      claimWeeklyMysteryGift = guardAction(claimWeeklyMysteryGift, "weekly-gift");
-      openBackpackMysteryBox = guardAction(openBackpackMysteryBox, "mystery-open");
-      saveAdminInventoryAdjust = guardAction(saveAdminInventoryAdjust, "inventory-adjust");
-      resolvePendingWheelDecision = guardAction(resolvePendingWheelDecision, "wheel-decision", true);
-      performFormalWheelSpin = guardAction(performFormalWheelSpin, "wheel-spin", true);
       performPreviewWheelSpin = guardAction(performPreviewWheelSpin, "wheel-spin", true);
-      spinWithoutNewTool = guardAction(spinWithoutNewTool, "wheel-preparation", true);
-      confirmWheelToolChoice = guardAction(confirmWheelToolChoice, "wheel-preparation", true);
       triggerWheelFromActionButton = guardAction(triggerWheelFromActionButton, "wheel-trigger", true);
       performWheelWithdraw = guardAction(performWheelWithdraw, "withdrawal");
       settleWithdrawal = guardAction(settleWithdrawal, "settlement");
@@ -3686,103 +2980,83 @@ if(window.PointsStartup.canStart()){try{
       });
 
       if (typeof bindCompactSheetDrag === "function") bindCompactSheetDrag(els.redeemLayer);
-      els.redeemRewardBtn.addEventListener("click", () => { vibrate(8); void openShop("products"); });
-      els.redeemLayer.addEventListener("click", (e) => {
-        const weeklyGift = e.target.closest("[data-weekly-mystery-claim]");
-        const mysteryOpen = e.target.closest("[data-open-mystery-box]");
-        const product = e.target.closest("[data-shop-product]");
-        const tab = e.target.closest("[data-shop-view]");
-        if (weeklyGift) { vibrate(5); openWeeklyMysteryGiftPrompt(); return; }
-        if (mysteryOpen) { vibrate(5); openBackpackMysteryPrompt(mysteryOpen.dataset.openMysteryBox); return; }
-        if (product) { vibrate(5); openShopItemDetail(product.dataset.shopProduct); return; }
-        if (tab) { vibrate(4); setShopView(tab.dataset.shopView); return; }
-        if (e.target === els.redeemLayer) setLayer(els.redeemLayer, false);
-      });
-      els.shopItemLayer.addEventListener("click", (e) => { if (e.target === els.shopItemLayer) setLayer(els.shopItemLayer, false); });
-      els.cancelRedeemBtn.addEventListener("click", () => setLayer(els.shopItemLayer, false));
-      els.shopItemConfirmBtn.addEventListener("click", () => void purchaseShopItem());
-      els.shopWeeklyGiftLayer.addEventListener("click", e => { if(e.target===els.shopWeeklyGiftLayer) setLayer(els.shopWeeklyGiftLayer,false); });
-      els.shopWeeklyGiftCancelBtn.addEventListener("click",()=>setLayer(els.shopWeeklyGiftLayer,false));
-      els.shopWeeklyGiftConfirmBtn.addEventListener("click",()=>void claimWeeklyMysteryGift());
-      els.shopMysteryOpenLayer.addEventListener("click",e=>{if(e.target===els.shopMysteryOpenLayer)setLayer(els.shopMysteryOpenLayer,false);});
-      els.shopMysteryOpenCancelBtn.addEventListener("click",()=>setLayer(els.shopMysteryOpenLayer,false));
-      els.shopMysteryOpenConfirmBtn.addEventListener("click",()=>void openBackpackMysteryBox());
-      els.openAdminInventoryBtn?.addEventListener("click",()=>void loadAdminInventory({open:true}));
-      els.adminInventoryCloseBtn?.addEventListener("click",()=>setLayer(els.adminInventoryLayer,false));
-      els.adminInventoryLayer?.addEventListener("click",e=>{const row=e.target.closest("[data-admin-inventory-code]");if(row)return openAdminInventoryAdjust(row.dataset.adminInventoryCode);if(e.target===els.adminInventoryLayer)setLayer(els.adminInventoryLayer,false);});
-      els.adminInventoryMinusBtn?.addEventListener("click",()=>{state.adminInventoryDraftQty=Math.max(0,Number(state.adminInventoryDraftQty||0)-1);renderAdminInventoryAdjust();vibrate(3);});
-      els.adminInventoryPlusBtn?.addEventListener("click",()=>{state.adminInventoryDraftQty=Math.min(999,Number(state.adminInventoryDraftQty||0)+1);renderAdminInventoryAdjust();vibrate(3);});
-      els.adminInventoryAdjustCancelBtn?.addEventListener("click",()=>setLayer(els.adminInventoryAdjustLayer,false));
-      els.adminInventoryAdjustConfirmBtn?.addEventListener("click",()=>void saveAdminInventoryAdjust());
-      els.adminGrantNoticeDoneBtn?.addEventListener("click",()=>void ackGuestGrantNotice());
-      els.adminGrantNoticeOpenBagBtn?.addEventListener("click",()=>void ackGuestGrantNotice({openBag:true}));
-      els.shopRevealLayer.addEventListener("click", (e) => { if (e.target === els.shopRevealLayer) setLayer(els.shopRevealLayer, false); });
-      els.shopRevealDoneBtn.addEventListener("click", () => setLayer(els.shopRevealLayer, false));
-      els.wheelItemNotice.addEventListener("click", () => {
-        vibrate(6);
-        if (state.shopPendingSpin) return openPendingDecision(state.shopPendingSpin);
-        void openShop("inventory");
-      });
-
-      // Normalize the initial wheel to the fixed design profile once.
-      if (!state.wheelVisualProbabilities) renderWheelVisualFrame(WHEEL_VISUAL_BASE);
-
-      async function triggerWheelFromActionButton() {
-        if (state.wheelSpinning) return;
-        vibrate(8);
-        await silentSyncBeforeWheelSpin();
-        if (state.isAdmin) return openWheelPreviewPrompt();
-        const shopReady = await loadShopState({ silent: true });
-        if (shopReady && state.shopPendingSpin) return openPendingDecision(state.shopPendingSpin);
-        if (state.wheelChances <= 0) return openWheelPreviewPrompt();
-        if (shopReady) {
-          if (ownedWheelToolCodes().length > 0) return openWheelToolPrompt("owned");
-          if (affordableWheelToolCodes().length > 0) return openWheelToolPrompt("warning");
-          await clearLegacyEquippedTool();
+      renderWheelVisualFrame(WHEEL_VISUAL_BASE);
+      let previousRole=null;
+      window.addEventListener("points:auth-resolved",()=>{
+        if(previousRole!==playRole()||!play){
+          previousRole=playRole();resetPlay();renderRecovery();void loadShopState();
         }
-        await performFormalWheelSpin();
+      });
+      els.redeemRewardBtn.onclick=()=>void openShop();
+      els.redeemLayer.addEventListener("click",e=>{
+        if(e.target===els.redeemLayer)return setLayer(els.redeemLayer,false);
+        const b=e.target.closest("button");if(!b)return;
+        if(b.dataset.shopView){state.shopView=b.dataset.shopView;renderShop();return;}
+        if(b.hasAttribute("data-gift"))return setLayer(els.shopWeeklyGiftLayer,true);
+        if(b.dataset.reward!=="wheel_ticket")return;
+        const shopCode=b.dataset.reward;
+        els.shopItemCover.className="shop-detail-cover shop-theme-wheel";
+        els.shopItemCover.innerHTML=playIcon(shopCode);
+        els.shopItemTitle.textContent=rewards[shopCode][0];
+        els.shopItemDescription.textContent=rewards[shopCode][1];
+        els.shopItemPrice.textContent="10";
+        els.shopItemConfirmBtn.disabled=state.score<10;
+        els.shopItemConfirmBtn.textContent=state.score<10?"积分不足":"确认兑换";
+        setLayer(els.shopItemLayer,true);
+      });
+      els.cancelRedeemBtn.onclick=()=>setLayer(els.shopItemLayer,false);
+      els.shopItemConfirmBtn.onclick=guardAction(async()=>{
+        const result=await playWrite("buy",{code:"wheel_ticket"});if(!result)return;
+        setLayer(els.shopItemLayer,false);
+        await loadAppState({silent:true});renderShop();
+        showToast("已增加一次正式机会");
+      },"play-buy");
+      els.shopWeeklyGiftCancelBtn.onclick=()=>setLayer(els.shopWeeklyGiftLayer,false);
+      els.shopWeeklyGiftConfirmBtn.onclick=guardAction(async()=>{
+        const result=await playWrite("gift");if(!result)return;
+        setLayer(els.shopWeeklyGiftLayer,false);
+        els.shopRevealPrize.innerHTML=`${inventoryIcon(result.gift)}<strong>${tools[result.gift][0]}</strong>`;
+        setLayer(els.shopRevealLayer,true);
+        await loadShopState();
+      },"play-gift");
+      els.shopRevealDoneBtn.onclick=()=>setLayer(els.shopRevealLayer,false);
+      els.openAdminInventoryBtn.onclick=async()=>{
+        if(!await loadShopState({silent:false})||!state.isAdmin)return;
+        setLayer(els.settingsLayer,false);setLayer(els.adminInventoryLayer,true);
+      };
+      els.adminInventoryCloseBtn.onclick=()=>setLayer(els.adminInventoryLayer,false);
+      els.adminInventoryList.onclick=guardAction(async e=>{
+        const b=e.target.closest("[data-adjust]");if(!b)return;
+        const result=await playWrite("adjust",{code:b.dataset.adjust,delta:Number(b.dataset.by)});
+        if(result){await loadShopState();showToast(b.dataset.by==="1"?"已放入背包":"已收回一张");}
+      },"adjust");
+      $("#sendLetter").onclick=guardAction(async()=>{
+        const text=$("#playLetter").value.trim();if(!text)return showToast("写下想说的话吧");
+        if(await playWrite("letter",{text})){await loadShopState();showToast("已封好，下一次正式开奖时揭晓");}
+      },"letter");
+      els.wheelItemNotice.onclick=async()=>{
+        if(state.wheelRequestInFlight||state.wheelSpinning||!await loadShopState({silent:false}))return;
+        chosen=side=null;showPicker();
+      };
+      els.wheelToolList.onclick=e=>{
+        if(writing)return;
+        const b=e.target.closest("button");if(!b)return;
+        if(b.dataset.tool){chosen=b.dataset.tool;side=null;}
+        if(b.dataset.side)side=b.dataset.side;
+        showPicker();
+      };
+      els.wheelToolCancelBtn.onclick=()=>setLayer(els.wheelToolLayer,false);
+      els.wheelToolConfirmBtn.onclick=()=>{
+        if(!toolCount()||!state.wheelChances){setLayer(els.wheelToolLayer,false);void openShop();return;}
+        if(chosen)void triggerWheelFromActionButton(chosen);
+      };
+      els.spinWheelActionBtn.onclick=()=>void triggerWheelFromActionButton();
+      const guardedDecision=guardAction(decide,"play-decision",true);
+      els.wheelDecisionRiskBtn.onclick=()=>void guardedDecision("risk");
+      els.wheelDecisionAcceptBtn.onclick=()=>void guardedDecision("keep");
+      for(const layer of [els.shopItemLayer,els.shopWeeklyGiftLayer,els.shopRevealLayer,els.adminInventoryLayer,els.wheelToolLayer]){
+        layer.addEventListener("click",e=>{if(e.target===layer&&!writing)setLayer(layer,false);});
       }
-      els.spinWheelActionBtn.addEventListener("click", () => void triggerWheelFromActionButton());
-      els.wheelToolLayer.addEventListener("click", (e) => {
-        const choice = e.target.closest("[data-wheel-tool-code]");
-        const potion = e.target.closest("[data-wheel-potion-toggle]");
-        const challenge = e.target.closest("[data-wheel-challenge-toggle]");
-        const wish = e.target.closest("[data-wheel-wish]");
-        if (choice) {
-          const code = choice.dataset.wheelToolCode;
-          if (code === "no10" && (state.shopLuckyRemaining > 0 || state.wheelToolUsePotion)) return showToast("十元退散和百元幸运药水不能同时使用");
-          state.wheelToolSelectedCode = state.wheelToolSelectedCode === code ? null : code;
-          if (state.wheelToolSelectedCode === "wish" && !WHEEL_VISUAL_AMOUNTS.includes(Number(state.wheelToolWishTarget))) state.wheelToolWishTarget = 100;
-          vibrate(5); renderWheelToolPrompt(); return;
-        }
-        if (potion) {
-          if (state.wheelToolSelectedCode === "no10") return showToast("十元退散和百元幸运药水不能同时使用");
-          state.wheelToolUsePotion = !state.wheelToolUsePotion;
-          vibrate(5); renderWheelToolPrompt(); return;
-        }
-        if (challenge) {
-          state.wheelToolUseChallenge = !state.wheelToolUseChallenge;
-          vibrate(5); renderWheelToolPrompt(); return;
-        }
-        if (wish) {
-          state.wheelToolWishTarget = Number(wish.dataset.wheelWish);
-          vibrate(4); renderWheelToolPrompt(); return;
-        }
-        if (e.target === els.wheelToolLayer) setLayer(els.wheelToolLayer, false);
-      });
-      els.wheelToolCancelBtn.addEventListener("click", () => setLayer(els.wheelToolLayer, false));
-      els.wheelToolBareBtn.addEventListener("click", () => void spinWithoutNewTool());
-      els.wheelToolConfirmBtn.addEventListener("click", () => void confirmWheelToolChoice());
-
-      els.wheelDecisionLayer.addEventListener("click", (e) => {
-        // Pending decisions deliberately do not close on backdrop tap: the reserved formal spin must be resolved.
-        if (e.target === els.wheelDecisionLayer) vibrate(3);
-      });
-      els.wheelDecisionRiskBtn.addEventListener("click", () => {
-        const type = String(state.shopPendingSpin?.type || "");
-        void resolvePendingWheelDecision(type === "restart" ? "reroll" : "risk");
-      });
-      els.wheelDecisionAcceptBtn.addEventListener("click", () => void resolvePendingWheelDecision("accept"));
 
       els.adjustWheelChancesBtn.addEventListener("click", openWheelAdjustPrompt);
       [els.wheelAdjustMinusBtn, els.wheelAdjustPlusBtn].forEach(btn => btn.addEventListener("click", () => {
@@ -3798,8 +3072,7 @@ if(window.PointsStartup.canStart()){try{
       els.wheelPreviewCancelBtn.addEventListener("click", () => setLayer(els.wheelPreviewLayer, false));
       els.wheelPreviewConfirmBtn.addEventListener("click", performPreviewWheelSpin);
       function closeWheelResultAndRestoreVisual() {
-        setLayer(els.wheelResultLayer, false);
-        if (state.wheelVisualRestorePending || state.wheelVisualProfileKey !== "base") restoreWheelVisualProfile();
+        if(skipStars)return skipStars(); setLayer(els.wheelResultLayer,false);
       }
       els.wheelResultLayer.addEventListener("click", (e) => { if (e.target === els.wheelResultLayer) closeWheelResultAndRestoreVisual(); });
       els.wheelResultDoneBtn.addEventListener("click", closeWheelResultAndRestoreVisual);
@@ -3926,10 +3199,7 @@ if(window.PointsStartup.canStart()){try{
         if (els.wheelResultLayer.classList.contains("open")) return setLayer(els.wheelResultLayer, false);
         if (els.wheelWithdrawLayer.classList.contains("open")) return setLayer(els.wheelWithdrawLayer, false);
         if (els.wheelPreviewLayer.classList.contains("open")) return setLayer(els.wheelPreviewLayer, false);
-        if (els.adminGrantNoticeLayer?.classList.contains("open")) return setLayer(els.adminGrantNoticeLayer, false);
-        if (els.adminInventoryAdjustLayer?.classList.contains("open")) return setLayer(els.adminInventoryAdjustLayer, false);
         if (els.adminInventoryLayer?.classList.contains("open")) return setLayer(els.adminInventoryLayer, false);
-        if (els.shopMysteryOpenLayer?.classList.contains("open")) return setLayer(els.shopMysteryOpenLayer, false);
         if (els.shopWeeklyGiftLayer?.classList.contains("open")) return setLayer(els.shopWeeklyGiftLayer, false);
         if (els.shopRevealLayer.classList.contains("open")) return setLayer(els.shopRevealLayer, false);
         if (els.shopItemLayer.classList.contains("open")) return setLayer(els.shopItemLayer, false);
@@ -3961,7 +3231,6 @@ if(window.PointsStartup.canStart()){try{
 
       async function periodicDatabaseRefresh() {
         await Promise.all([loadAppState({silent:true}), loadShopState({silent:true}), refreshAuthState()]);
-        if (!state.isAdmin) await refreshGuestGrantNotice();
         if (els.overview.classList.contains("open")) {
           await loadOverviewData(true);
         }
@@ -3974,8 +3243,6 @@ if(window.PointsStartup.canStart()){try{
           loadShopState({ silent: true })
         ]);
         renderPrimaryMetric();
-        if (state.isAdmin) await loadAdminInventory({silent:true});
-        else await refreshGuestGrantNotice();
 
       }
 
@@ -4003,21 +3270,17 @@ if(window.PointsStartup.canStart()){try{
 
 
       // Additive adapter: preserve the original implementations and extend their results.
-      let notificationFat=null;
       if (window.PointsFatLoss) {
         try {
         const fatModule = window.PointsFatLoss.attach({
           db, state, els,
           ui: {
             setLayer, showToast, vibrate, setBusy,
-            renderPrimaryMetric: (...args) => renderPrimaryMetric(...args),
-            renderOverviewContentMode: () => renderOverviewContentMode(),
             openOverviewSheet: () => openOverviewSheet(),
             closeOverviewSheet: () => closeOverviewSheet(),
             setOverviewMode: mode => setOverviewMode(mode)
           }
         });
-        notificationFat=fatModule;
         const originalPrimaryMetric = renderPrimaryMetric;
         renderPrimaryMetric = (...args) => { originalPrimaryMetric(...args); fatModule.renderHome(); };
         const originalAdminState = renderAdminState;
@@ -4033,14 +3296,7 @@ if(window.PointsStartup.canStart()){try{
           if (state.activeMetric === "fat" && !state.overviewSection) fatModule.chooseSection("trend",false);
           originalExpandOverview();
         };
-        const originalSwitchMetric = switchMetric;
-        switchMetric = nextMetric => {
-          if (nextMetric !== "fat") return originalSwitchMetric(nextMetric);
-          if (state.wheelSpinning || state.wheelRequestInFlight) return showToast("转盘正在处理，请稍后再切换");
-          ++metricSwitchToken; clearTimeout(metricSwitchTimer); clearTimeout(metricSwitchInTimer);
-          els.home?.classList.remove("metric-fading-out","metric-fading-in");
-          fatModule.activate();
-        };
+        refreshFatMetric = fatModule.refresh;
         const originalLoadAppState = loadAppState;
         loadAppState = async options => {
           void fatModule.refresh({silent:options?.silent ?? true});
@@ -4062,19 +3318,6 @@ if(window.PointsStartup.canStart()){try{
         }
       } else runtime.report("fat");
 
-      if (window.PointsKitchen) {
-        try {
-          const kitchen = window.PointsKitchen.attach({db,state,els,ui:{
-            setLayer,showToast,closeAllLayers,closeOverviewSheet,
-            renderScore:()=>renderPrimaryMetric(),
-            refreshScore:async()=>{if(appReadPromise)await appReadPromise;return loadAppState({silent:true});}
-          }});
-          const previousAdminRender=renderAdminState;
-          renderAdminState=(...args)=>{previousAdminRender(...args);kitchen.roleChanged();};
-          const previousAuthRead=refreshAuthState;
-          refreshAuthState=async (...args)=>{await previousAuthRead(...args);kitchen.roleChanged(true);};
-        } catch(error) {console.error('kitchenInitialization:',error?.name);runtime.report('kitchen');}
-      } else runtime.report('kitchen');
       if (window.PointsWebPush) {
         try {
           const push=window.PointsWebPush.attach({db,state,els,ui:{closeAllLayers},
@@ -4087,11 +3330,7 @@ if(window.PointsStartup.canStart()){try{
         try {
         const notices=window.PointsNotifications.attach({db,state,els,ui:{setLayer,closeAllLayers,closeOverviewSheet},navigate:(route,targetId=null)=>{
           closeAllLayers();closeOverviewSheet();
-          document.querySelector('.app-nav [data-value="'+(route==='kitchen'?'kitchen':'world')+'"]')?.click();
-          if(route==='kitchen'){document.querySelector('[data-kitchen-action="tab"][data-value="orders"]')?.click();return;}
           if(route==='devices'){els.settingsBtn.click();document.getElementById('pointsAccessDevices')?.click();setTimeout(()=>document.getElementById('pointsAccessSettings')?.scrollIntoView({block:'start',behavior:'smooth'}),100);return;}
-          if(route==='services'){switchMetric('fat');void notificationFat?.openServices(targetId);return;}
-          if(route==='fat'){switchMetric('fat');void notificationFat?.openSettlement();return;}
           if(route==='assets'){void openShop('inventory');return;}
           switchMetric(['wheel','withdrawals'].includes(route)?'wheel':'score');
           setTimeout(()=>{openOverviewSheet();void loadOverviewData(true).then(()=>{if(route==='withdrawals'&&targetId)openSettlementPrompt(targetId);});},220);

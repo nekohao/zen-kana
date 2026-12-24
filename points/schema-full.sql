@@ -12,9 +12,9 @@
 
 -- Source PostgreSQL: 17.6
 
--- Current change baseline (see schema-increment.sql): d33a2d44c41b6a5c68f24f6aa7ff0cef3eb3e0c7
+-- Current change baseline (see schema-increment.sql): 5ac4f6e64e134c7925e3536964b64dbdbce12170
 
--- Current increment SHA-256: f557ac223b16aa7a123957ae350bf497d50ce9dcdc857365e661fc18c5ec7d4d
+-- Current increment SHA-256: 069301d631b41d8817db9c8c20a42a072c869f0cd94b4aca5fb7190146a5e00d
 
 SET check_function_bodies = false;
 
@@ -504,6 +504,23 @@ CREATE TABLE "public"."points_family_types" (
   "position" integer DEFAULT 0 NOT NULL,
   "active" boolean DEFAULT true NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE "public"."points_play_state" (
+  "id" integer NOT NULL,
+  "inventory" jsonb DEFAULT '{}'::jsonb NOT NULL,
+  "pending" jsonb,
+  "claimed" date,
+  "letter" text,
+  "sent" date,
+  "opened" boolean DEFAULT false NOT NULL
+);
+
+CREATE TABLE "public"."points_play_operations" (
+  "operation_id" uuid NOT NULL,
+  "actor" text NOT NULL,
+  "request" jsonb NOT NULL,
+  "response" jsonb NOT NULL
 );
 
 CREATE OR REPLACE FUNCTION auth.email()
@@ -2019,7 +2036,7 @@ begin
   insert into public.points_wheel_probability_v2 (
     id, p10, p20, p30, p50, p60, p80, p100, updated_at, updated_by
   ) values (
-    1, 1000, 3000, 3000, 1200, 1000, 500, 300, v_now, null
+    1, 1500, 3500, 3000, 900, 600, 300, 200, v_now, null
   )
   on conflict (id) do nothing;
 
@@ -2576,12 +2593,12 @@ AS $function$
     coalesce((
       select sum(greatest(coalesce(l.cash_delta,0),0))::bigint
       from public.points_wheel_logs l
-      where l.action='spin_win' and l.hidden_at is null
+      where l.action='spin_win'
     ),0::bigint),
     coalesce((
       select sum(greatest(coalesce(w.amount,0),0))::bigint
       from public.points_withdrawals w
-      where w.status='settled' and w.hidden_at is null
+      where w.status='settled'
     ),0::bigint);
 $function$;
 
@@ -3570,79 +3587,9 @@ CREATE OR REPLACE FUNCTION public.points_redeem_cash()
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare
-  v_member_id bigint;
-  v_score_before numeric;
-  v_score_after numeric;
-  v_chances integer;
-  v_cash_before integer;
-  v_cash_after integer;
-  v_now timestamptz := clock_timestamp();
-  v_score_log_id bigint;
-  v_wheel_log_id bigint;
-begin
-  if auth.uid() is not null then
-    raise exception 'Guest mode required' using errcode = '42501';
-  end if;
-
-  select m.id, m.score
-    into v_member_id, v_score_before
-  from public.members m
-  where m.active = true
-  order by m.id asc
-  limit 1
-  for update;
-
-  if v_member_id is null then
-    raise exception 'Score object not found' using errcode = 'P0001';
-  end if;
-
-  if v_score_before < 10 then
-    raise exception 'Insufficient score: at least 10 points are required'
-      using errcode = 'P0001';
-  end if;
-
-  select w.spin_chances, w.cash_balance
-    into v_chances, v_cash_before
-  from public.points_wheel_state w
-  where w.id = 1
-  for update;
-
-  v_score_after := v_score_before - 10;
-  v_cash_after := v_cash_before + 30;
-
-  update public.members
-  set score = v_score_after
-  where id = v_member_id;
-
-  update public.points_wheel_state
-  set cash_balance = v_cash_after,
-      updated_at = v_now
-  where id = 1;
-
-  insert into public.score_logs (
-    member_id, delta, reason, operator_id, created_at
-  ) values (
-    v_member_id, -10, '兑换 ¥30 可提现余额', null, v_now
-  ) returning id into v_score_log_id;
-
-  insert into public.points_wheel_logs (
-    action, prize_amount, roll,
-    chance_delta, chance_before, chance_after,
-    cash_delta, cash_before, cash_after,
-    reason, created_at, changed_by
-  ) values (
-    'cash_redeem', null, null,
-    0, v_chances, v_chances,
-    30, v_cash_before, v_cash_after,
-    '10 分兑换 ¥30 可提现余额', v_now, null
-  ) returning id into v_wheel_log_id;
-
-  return query
-  select
-    v_score_after, v_chances, v_cash_after, 30,
-    v_now, v_now, v_score_log_id, v_wheel_log_id;
-end;
+BEGIN
+  RAISE EXCEPTION 'Cash redemption retired' USING errcode='42501';
+END
 $function$;
 
 ALTER FUNCTION "public"."points_redeem_cash"() OWNER TO "postgres";
@@ -6031,13 +5978,8 @@ AS $function$
 DECLARE actor text:=points_notice.actor(); administrator boolean:=actor LIKE 'admin:%';
  cursor_data jsonb:=p_before::jsonb; entries jsonb; total bigint; BEGIN
  WITH todos AS (
-  SELECT 'family:'||t.id AS key,t.id::text AS target,'kitchen'::text AS route,'家事'::text AS category,
-   t.title AS title,CASE t.status WHEN 'review' THEN '待验收' WHEN 'rework' THEN '需返工' ELSE '待完成' END AS status,
-   CASE t.status WHEN 'review' THEN '宝宝已提交，等你验收' WHEN 'rework' THEN coalesce(nullif(t.comment,''),'完成返工后重新提交') ELSE coalesce(nullif(t.note,''),'完成后提交哥哥验收') END AS body,t.updated_at AS at
-  FROM public.points_family_tasks t
-  WHERE CASE WHEN administrator THEN t.status='review' ELSE t.status IN ('pending','rework') END
-  UNION ALL
-  SELECT 'withdrawal:'||w.id,w.id::text,'withdrawals','提现','提现 ¥'||w.amount,'待兑现','确认实际兑现后完成申请',w.requested_at
+  SELECT 'withdrawal:'||w.id AS key,w.id::text AS target,'withdrawals'::text AS route,'提现'::text AS category,
+   '提现 ¥'||w.amount AS title,'待兑现'::text AS status,'确认实际兑现后完成申请'::text AS body,w.requested_at AS at
   FROM public.points_withdrawals w WHERE administrator AND w.status='pending' AND w.hidden_at IS NULL
  ), page AS (
   SELECT * FROM todos WHERE p_before IS NULL OR (at,key)<((cursor_data->>'at')::timestamptz,cursor_data->>'id')
@@ -6050,6 +5992,131 @@ DECLARE actor text:=points_notice.actor(); administrator boolean:=actor LIKE 'ad
 END $function$;
 
 ALTER FUNCTION "public"."points_notifications_get_todos"(p_before text) OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION public.points_get_play()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE s public.points_play_state; cfg public.points_wheel_probability_v2;
+  first_day timestamptz:=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai';
+  admin boolean:=coalesce(public.points_is_admin(),false); stats jsonb;
+BEGIN
+  SELECT * INTO s FROM public.points_play_state WHERE id=1;
+  SELECT * INTO cfg FROM public.points_wheel_probability_v2 WHERE id=1;
+  IF admin THEN
+    SELECT jsonb_build_object('won',coalesce(sum(cash_delta),0),'count',count(*),
+      'paid',(SELECT coalesce(sum(amount),0) FROM public.points_withdrawals WHERE status='settled' AND settled_at>=first_day),
+      'due',(SELECT coalesce(sum(amount),0) FROM public.points_withdrawals WHERE status='pending'))
+      INTO stats FROM public.points_wheel_logs WHERE action='spin_win' AND created_at>=first_day;
+  END IF;
+  RETURN jsonb_build_object('inventory',coalesce(s.inventory,'{}'::jsonb),'pending',s.pending,
+    'available',s.claimed IS DISTINCT FROM public.points_shop_current_week_start(),
+    'letter',CASE WHEN admin OR s.opened THEN s.letter END,'opened',s.opened,
+    'sent',s.sent=public.points_shop_current_week_start(),'stats',stats,
+    'odds',jsonb_build_object('10',cfg.p10,'20',cfg.p20,'30',cfg.p30,'50',cfg.p50,'60',cfg.p60,'80',cfg.p80,'100',cfg.p100));
+END
+$function$;
+
+ALTER FUNCTION "public"."points_get_play"() OWNER TO "postgres";
+
+CREATE OR REPLACE FUNCTION public.points_play(p_action text, p_payload jsonb, p_operation_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  s public.points_play_state; w public.points_wheel_state; receipt public.points_play_operations;
+  who text:=coalesce(auth.uid()::text,'guest'); req jsonb:=jsonb_build_array(p_action,p_payload);
+  code text:=coalesce(p_payload->>'code','plain'); choices text[]:=ARRAY['heart','duo','stars'];
+  item boolean:=code=ANY(choices); n integer; delta integer; result jsonb:='{}';
+  r integer; second integer; prize integer; base integer; label text; note text;
+  current_week date:=public.points_shop_current_week_start();
+BEGIN
+  IF p_operation_id IS NULL OR jsonb_typeof(p_payload) IS DISTINCT FROM 'object' OR p_action IS NULL THEN
+    RAISE EXCEPTION 'Invalid request' USING errcode='22023';
+  END IF;
+  IF p_action IN ('adjust','letter') THEN
+    IF NOT coalesce(public.points_is_admin(),false) THEN RAISE EXCEPTION 'Admin only' USING errcode='42501'; END IF;
+  ELSIF auth.uid() IS NOT NULL THEN RAISE EXCEPTION 'Guest only' USING errcode='42501'; END IF;
+  INSERT INTO public.points_play_state(id) VALUES(1) ON CONFLICT DO NOTHING;
+  SELECT * INTO s FROM public.points_play_state WHERE id=1 FOR UPDATE;
+  SELECT * INTO receipt FROM public.points_play_operations WHERE operation_id=p_operation_id;
+  IF FOUND THEN
+    IF who<>receipt.actor OR receipt.request<>req THEN RAISE EXCEPTION 'Operation conflict' USING errcode='22023'; END IF;
+    RETURN receipt.response;
+  END IF;
+  n:=coalesce((s.inventory->>code)::integer,0);
+  IF p_action='letter' THEN
+    note:=btrim(coalesce(p_payload->>'text',''));
+    IF length(note) NOT BETWEEN 1 AND 160 OR s.sent=current_week THEN RAISE EXCEPTION 'Letter unavailable'; END IF;
+    s.letter:=note; s.sent:=current_week; s.opened:=false;
+  ELSIF p_action='adjust' AND item THEN
+    delta:=(p_payload->>'delta')::integer;
+    IF delta IS NULL OR delta NOT IN (-1,1) OR n+delta NOT BETWEEN 0 AND 999 THEN RAISE EXCEPTION 'Invalid count'; END IF;
+    s.inventory:=jsonb_set(s.inventory,ARRAY[code],to_jsonb(n+delta));
+  ELSIF p_action='gift' THEN
+    IF s.claimed=current_week THEN RAISE EXCEPTION 'Already claimed'; END IF;
+    code:=choices[1+public.points_secure_roll_10000()%3];
+    s.claimed:=current_week;
+    s.inventory:=jsonb_set(s.inventory,ARRAY[code],to_jsonb(coalesce((s.inventory->>code)::integer,0)+1));
+    result:=jsonb_build_object('gift',code);
+  ELSIF p_action='buy' AND code='wheel_ticket' THEN
+    PERFORM public.points_redeem_wheel_chance();
+    INSERT INTO public.points_shop_purchase_logs(item_code,price,week_start) VALUES(code,10,current_week);
+  ELSIF p_action IN ('spin','resolve') THEN
+    SELECT * INTO STRICT w FROM public.points_wheel_state WHERE id=1 FOR UPDATE;
+    IF p_action='spin' THEN
+      IF s.pending IS NOT NULL OR w.spin_chances<1 OR (code<>'plain' AND NOT item) OR (item AND n<1) THEN
+        RAISE EXCEPTION 'Spin unavailable'; END IF;
+      r:=public.points_secure_roll_10000();
+      IF code='duo' THEN
+        IF coalesce(p_payload->>'side','') NOT IN ('moon','sun') THEN RAISE EXCEPTION 'Choose envelope'; END IF;
+        second:=public.points_secure_roll_10000();
+        IF p_payload->>'side'='sun' THEN r:=second; END IF;
+      END IF;
+      base:=public.points_wheel_prize_for_roll(r); prize:=base;
+      IF base IS NULL THEN RAISE EXCEPTION 'Missing probability'; END IF;
+      IF item AND (code<>'heart' OR base IN (20,30)) THEN
+        s.inventory:=jsonb_set(s.inventory,ARRAY[code],to_jsonb(n-1));
+      END IF;
+      IF code='heart' AND base IN (20,30) THEN
+        s.pending:=jsonb_build_object('id',p_operation_id,'prize',base,'roll',r,'before',w.spin_chances);
+      END IF;
+      label:=CASE code WHEN 'duo' THEN '命运双签' WHEN 'stars' THEN '星光寻宝' ELSE '幸运转盘' END;
+      UPDATE public.points_wheel_state SET spin_chances=spin_chances-1,updated_at=now() WHERE id=1;
+    ELSE
+      IF s.pending IS NULL OR (p_payload->>'id') IS DISTINCT FROM (s.pending->>'id') OR
+         coalesce(p_payload->>'choice','') NOT IN ('keep','risk') THEN RAISE EXCEPTION 'Decision expired'; END IF;
+      r:=(s.pending->>'roll')::integer; base:=(s.pending->>'prize')::integer;
+      w.spin_chances:=(s.pending->>'before')::integer;
+      s.pending:=NULL; prize:=base; label:='心跳时刻 · 收下原奖';
+      IF p_payload->>'choice'='risk' THEN
+        prize:=CASE WHEN public.points_secure_roll_10000()<5000 THEN 10 ELSE base*2-10 END;
+        label:='心跳时刻 · 原奖 ¥'||base;
+      ELSE
+        s.inventory:=jsonb_set(s.inventory,'{heart}',to_jsonb(coalesce((s.inventory->>'heart')::integer,0)+1));
+      END IF;
+    END IF;
+    result:=jsonb_build_object('prize',prize,'roll',r,'pending',s.pending);
+    IF s.pending IS NULL THEN
+      UPDATE public.points_wheel_state SET cash_balance=cash_balance+prize,updated_at=now() WHERE id=1;
+      INSERT INTO public.points_wheel_logs(action,prize_amount,roll,chance_delta,chance_before,chance_after,cash_delta,cash_before,cash_after,reason)
+        VALUES('spin_win',prize,r,-1,w.spin_chances,w.spin_chances-1,prize,w.cash_balance,w.cash_balance+prize,label||' · ¥'||prize);
+      IF s.letter IS NOT NULL AND NOT s.opened THEN
+        s.opened:=true; result:=result||jsonb_build_object('letter',s.letter);
+      END IF;
+    END IF;
+  ELSE RAISE EXCEPTION 'Invalid action' USING errcode='22023'; END IF;
+  UPDATE public.points_play_state SET inventory=s.inventory,pending=s.pending,claimed=s.claimed,letter=s.letter,sent=s.sent,opened=s.opened WHERE id=1;
+  INSERT INTO public.points_play_operations VALUES(p_operation_id,who,req,result);
+  RETURN result;
+END
+$function$;
+
+ALTER FUNCTION "public"."points_play"(p_action text, p_payload jsonb, p_operation_id uuid) OWNER TO "postgres";
 
 ALTER TABLE "points_access"."attempts" ADD CONSTRAINT "attempts_pkey" PRIMARY KEY (minute);
 
@@ -6975,6 +7042,26 @@ REVOKE ALL ON TABLE "public"."points_family_types" FROM PUBLIC, "postgres";
 
 GRANT INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE "public"."points_family_types" TO "postgres";
 
+ALTER TABLE "public"."points_play_state" ADD CONSTRAINT "points_play_state_pkey" PRIMARY KEY (id);
+
+ALTER TABLE "public"."points_play_state" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."points_play_state" OWNER TO "postgres";
+
+REVOKE ALL ON TABLE "public"."points_play_state" FROM PUBLIC, "anon", "authenticated", "postgres", "service_role";
+
+GRANT INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE "public"."points_play_state" TO "postgres";
+
+ALTER TABLE "public"."points_play_operations" ADD CONSTRAINT "points_play_operations_pkey" PRIMARY KEY (operation_id);
+
+ALTER TABLE "public"."points_play_operations" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE "public"."points_play_operations" OWNER TO "postgres";
+
+REVOKE ALL ON TABLE "public"."points_play_operations" FROM PUBLIC, "anon", "authenticated", "postgres", "service_role";
+
+GRANT INSERT, SELECT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE "public"."points_play_operations" TO "postgres";
+
 ALTER TABLE "points_kitchen_v2"."receipts" ADD CONSTRAINT "receipts_order_id_fkey" FOREIGN KEY (order_id) REFERENCES points_kitchen_orders(id);
 
 ALTER TABLE "points_notice"."batch_items" ADD CONSTRAINT "batch_items_batch_id_fkey" FOREIGN KEY (batch_id) REFERENCES points_notice.batches(id);
@@ -7229,11 +7316,9 @@ GRANT EXECUTE ON FUNCTION "public"."points_access_redeem"(p_code text, p_device_
 
 GRANT EXECUTE ON FUNCTION "public"."points_access_redeem"(p_code text, p_device_id uuid, p_device_token text, p_label text) TO "service_role";
 
-REVOKE ALL ON FUNCTION "public"."points_admin_adjust_shop_inventory"(p_item_code text, p_delta integer) FROM PUBLIC, "authenticated", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_admin_adjust_shop_inventory"(p_item_code text, p_delta integer) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_admin_adjust_shop_inventory"(p_item_code text, p_delta integer) TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_admin_adjust_shop_inventory"(p_item_code text, p_delta integer) TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."points_admin_adjust_wheel_chances"(p_delta integer) FROM PUBLIC, "authenticated", "postgres";
 
@@ -7693,11 +7778,9 @@ GRANT EXECUTE ON FUNCTION "public"."points_push_worker_settings"() TO "postgres"
 
 GRANT EXECUTE ON FUNCTION "public"."points_push_worker_settings"() TO "service_role";
 
-REVOKE ALL ON FUNCTION "public"."points_redeem_cash"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_redeem_cash"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_redeem_cash"() TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_redeem_cash"() TO "anon";
 
 REVOKE ALL ON FUNCTION "public"."points_redeem_wheel_chance"() FROM PUBLIC, "anon", "postgres";
 
@@ -7727,29 +7810,21 @@ GRANT EXECUTE ON FUNCTION "public"."points_shop_ack_admin_grants"() TO "postgres
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_ack_admin_grants"() TO "anon";
 
-REVOKE ALL ON FUNCTION "public"."points_shop_activate_challenge_v2"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_activate_challenge_v2"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_activate_challenge_v2"() TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_activate_challenge_v2"() TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_activate_lucky100"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_activate_lucky100"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_activate_lucky100"() TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_activate_lucky100"() TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_activate_lucky100_v2"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_activate_lucky100_v2"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_activate_lucky100_v2"() TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_activate_lucky100_v2"() TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_claim_weekly_mystery_box"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_claim_weekly_mystery_box"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_claim_weekly_mystery_box"() TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_shop_claim_weekly_mystery_box"() TO "anon";
 
 REVOKE ALL ON FUNCTION "public"."points_shop_current_week_start"() FROM PUBLIC, "postgres";
 
@@ -7785,23 +7860,17 @@ REVOKE ALL ON FUNCTION "public"."points_shop_grant_mystery_reward"(p_source text
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_grant_mystery_reward"(p_source text) TO "postgres";
 
-REVOKE ALL ON FUNCTION "public"."points_shop_open_free_mystery_box"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_open_free_mystery_box"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_open_free_mystery_box"() TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_open_free_mystery_box"() TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_open_mystery_box"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_open_mystery_box"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_open_mystery_box"() TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_open_mystery_box"() TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_prepare_spin_v2"(p_item_code text, p_param integer, p_activate_potion boolean, p_activate_challenge boolean) FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_prepare_spin_v2"(p_item_code text, p_param integer, p_activate_potion boolean, p_activate_challenge boolean) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_prepare_spin_v2"(p_item_code text, p_param integer, p_activate_potion boolean, p_activate_challenge boolean) TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_shop_prepare_spin_v2"(p_item_code text, p_param integer, p_activate_potion boolean, p_activate_challenge boolean) TO "anon";
 
 REVOKE ALL ON FUNCTION "public"."points_shop_prize_for_roll"(p_roll integer, p_lucky100 boolean) FROM PUBLIC, "postgres";
 
@@ -7811,61 +7880,45 @@ REVOKE ALL ON FUNCTION "public"."points_shop_prize_for_roll_v2"(p_roll integer, 
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_prize_for_roll_v2"(p_roll integer, p_lucky100 boolean, p_no10 boolean) TO "postgres";
 
-REVOKE ALL ON FUNCTION "public"."points_shop_purchase"(p_item_code text) FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_purchase"(p_item_code text) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_purchase"(p_item_code text) TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_purchase"(p_item_code text) TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_purchase_v2"(p_item_code text) FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_purchase_v2"(p_item_code text) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_purchase_v2"(p_item_code text) TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_purchase_v2"(p_item_code text) TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_resolve_pending_spin_v2"(p_choice text) FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_resolve_pending_spin_v2"(p_choice text) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_resolve_pending_spin_v2"(p_choice text) TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_resolve_pending_spin_v2"(p_choice text) TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_set_equipped"(p_item_code text) FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_set_equipped"(p_item_code text) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_set_equipped"(p_item_code text) TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_set_equipped"(p_item_code text) TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_set_selection_v2"(p_item_code text, p_param integer) FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_set_selection_v2"(p_item_code text, p_param integer) FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_set_selection_v2"(p_item_code text, p_param integer) TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_shop_set_selection_v2"(p_item_code text, p_param integer) TO "anon";
 
 REVOKE ALL ON FUNCTION "public"."points_shop_settle_spin_v2"(p_chance_before integer, p_reserved boolean, p_roll1 integer, p_prize1 integer, p_roll2 integer, p_prize2 integer, p_visual_prize integer, p_payout integer, p_modifier text, p_wish_target integer, p_lucky_applied boolean, p_refund_chance boolean, p_decision_type text, p_decision_choice text, p_consume_modifier boolean) FROM PUBLIC, "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_settle_spin_v2"(p_chance_before integer, p_reserved boolean, p_roll1 integer, p_prize1 integer, p_roll2 integer, p_prize2 integer, p_visual_prize integer, p_payout integer, p_modifier text, p_wish_target integer, p_lucky_applied boolean, p_refund_chance boolean, p_decision_type text, p_decision_choice text, p_consume_modifier boolean) TO "postgres";
 
-REVOKE ALL ON FUNCTION "public"."points_shop_spin_wheel"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_spin_wheel"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_spin_wheel"() TO "postgres";
 
-GRANT EXECUTE ON FUNCTION "public"."points_shop_spin_wheel"() TO "anon";
-
-REVOKE ALL ON FUNCTION "public"."points_shop_spin_wheel_v2"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_shop_spin_wheel_v2"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_spin_wheel_v2"() TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_shop_spin_wheel_v2"() TO "anon";
 
 REVOKE ALL ON FUNCTION "public"."points_shop_state_json_v2"() FROM PUBLIC, "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_shop_state_json_v2"() TO "postgres";
 
-REVOKE ALL ON FUNCTION "public"."points_spin_wheel"() FROM PUBLIC, "anon", "postgres";
+REVOKE ALL ON FUNCTION "public"."points_spin_wheel"() FROM PUBLIC, "anon", "authenticated", "postgres";
 
 GRANT EXECUTE ON FUNCTION "public"."points_spin_wheel"() TO "postgres";
-
-GRANT EXECUTE ON FUNCTION "public"."points_spin_wheel"() TO "anon";
 
 REVOKE ALL ON FUNCTION "public"."points_wheel_prize_for_roll"(p_roll integer) FROM PUBLIC, "postgres";
 
@@ -7951,6 +8004,22 @@ GRANT EXECUTE ON FUNCTION "public"."points_notifications_get_todos"(p_before tex
 
 GRANT EXECUTE ON FUNCTION "public"."points_notifications_get_todos"(p_before text) TO "authenticated";
 
+REVOKE ALL ON FUNCTION "public"."points_get_play"() FROM PUBLIC, "anon", "authenticated", "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."points_get_play"() TO "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."points_get_play"() TO "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."points_get_play"() TO "authenticated";
+
+REVOKE ALL ON FUNCTION "public"."points_play"(p_action text, p_payload jsonb, p_operation_id uuid) FROM PUBLIC, "anon", "authenticated", "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."points_play"(p_action text, p_payload jsonb, p_operation_id uuid) TO "postgres";
+
+GRANT EXECUTE ON FUNCTION "public"."points_play"(p_action text, p_payload jsonb, p_operation_id uuid) TO "anon";
+
+GRANT EXECUTE ON FUNCTION "public"."points_play"(p_action text, p_payload jsonb, p_operation_id uuid) TO "authenticated";
+
 REVOKE ALL ON SCHEMA "points_access" FROM PUBLIC, "postgres";
 
 GRANT USAGE, CREATE ON SCHEMA "points_access" TO "postgres";
@@ -8032,5 +8101,8 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT EXECUTE ON
 INSERT INTO public.points_family_types(code,label,points,position) VALUES
  ('dishes','洗碗',1,1),('cooking','做饭',NULL,2),('floor','扫地 / 拖地',NULL,3),('laundry','洗衣 / 晾衣',NULL,4),
  ('tidying','整理房间',NULL,5),('trash','倒垃圾',NULL,6) ON CONFLICT(code) DO NOTHING;
+
+INSERT INTO public.points_wheel_probability_v2(id,p10,p20,p30,p50,p60,p80,p100)
+VALUES(1,1500,3500,3000,900,600,300,200) ON CONFLICT(id) DO NOTHING;
 
 SET check_function_bodies = true;

@@ -493,7 +493,7 @@
       "identity_arguments": "p_code text, p_device_id uuid, p_device_token text, p_label text"
     },
     {
-      "acl": "{postgres=X/postgres,authenticated=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_admin_adjust_shop_inventory",
       "owner": "postgres",
       "result": "jsonb",
@@ -635,7 +635,7 @@
       "schema": "public",
       "comment": null,
       "arguments": "p_config jsonb",
-      "definition": "CREATE OR REPLACE FUNCTION public.points_admin_set_wheel_probabilities_v2(p_config jsonb)\n RETURNS TABLE(amount integer, probability_bp integer, probability_percent numeric, updated_at timestamp with time zone)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\ndeclare\r\n  v10 integer;\r\n  v20 integer;\r\n  v30 integer;\r\n  v50 integer;\r\n  v60 integer;\r\n  v80 integer;\r\n  v100 integer;\r\n  v_sum integer;\r\n  v_key_count integer;\r\n  v_before jsonb;\r\n  v_after jsonb;\r\n  v_now timestamptz := clock_timestamp();\r\nbegin\r\n  if not coalesce(public.points_is_admin(), false) then\r\n    raise exception 'Admin only' using errcode = '42501';\r\n  end if;\r\n\r\n  if p_config is null or jsonb_typeof(p_config) <> 'object' then\r\n    raise exception 'Probability config must be a JSON object'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  /* 用官方 jsonb_object_keys() 统计对象 key 数，替代旧版错误的对象长度调用。 */\r\n  select count(*)::integer\r\n    into v_key_count\r\n  from pg_catalog.jsonb_object_keys(p_config);\r\n\r\n  if v_key_count <> 7\r\n     or not (p_config ? '10')\r\n     or not (p_config ? '20')\r\n     or not (p_config ? '30')\r\n     or not (p_config ? '50')\r\n     or not (p_config ? '60')\r\n     or not (p_config ? '80')\r\n     or not (p_config ? '100') then\r\n    raise exception 'Probability config must contain exactly 10,20,30,50,60,80,100'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  /* JSON null 不允许进入后面的整数计算。 */\r\n  if (p_config ->> '10')  is null\r\n     or (p_config ->> '20')  is null\r\n     or (p_config ->> '30')  is null\r\n     or (p_config ->> '50')  is null\r\n     or (p_config ->> '60')  is null\r\n     or (p_config ->> '80')  is null\r\n     or (p_config ->> '100') is null then\r\n    raise exception 'Every probability must be a non-null integer basis-point value'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  begin\r\n    v10  := (p_config ->> '10')::integer;\r\n    v20  := (p_config ->> '20')::integer;\r\n    v30  := (p_config ->> '30')::integer;\r\n    v50  := (p_config ->> '50')::integer;\r\n    v60  := (p_config ->> '60')::integer;\r\n    v80  := (p_config ->> '80')::integer;\r\n    v100 := (p_config ->> '100')::integer;\r\n  exception\r\n    when invalid_text_representation or numeric_value_out_of_range then\r\n      raise exception 'Every probability must be an integer basis-point value'\r\n        using errcode = '22023';\r\n  end;\r\n\r\n  if least(v10, v20, v30, v50, v60, v80, v100) < 0\r\n     or greatest(v10, v20, v30, v50, v60, v80, v100) > 10000 then\r\n    raise exception 'Each probability must be between 0 and 10000'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  v_sum := v10 + v20 + v30 + v50 + v60 + v80 + v100;\r\n  if v_sum <> 10000 then\r\n    raise exception 'Probability sum must equal 10000, got %', v_sum\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  /* 保底 singleton；正常情况下 id=1 已存在。 */\r\n  insert into public.points_wheel_probability_v2 (\r\n    id, p10, p20, p30, p50, p60, p80, p100, updated_at, updated_by\r\n  ) values (\r\n    1, 1000, 3000, 3000, 1200, 1000, 500, 300, v_now, null\r\n  )\r\n  on conflict (id) do nothing;\r\n\r\n  select jsonb_build_object(\r\n           '10', c.p10,\r\n           '20', c.p20,\r\n           '30', c.p30,\r\n           '50', c.p50,\r\n           '60', c.p60,\r\n           '80', c.p80,\r\n           '100', c.p100\r\n         )\r\n    into v_before\r\n  from public.points_wheel_probability_v2 c\r\n  where c.id = 1\r\n  for update;\r\n\r\n  if v_before is null then\r\n    raise exception 'Probability singleton not found'\r\n      using errcode = 'P0001';\r\n  end if;\r\n\r\n  v_after := jsonb_build_object(\r\n    '10', v10,\r\n    '20', v20,\r\n    '30', v30,\r\n    '50', v50,\r\n    '60', v60,\r\n    '80', v80,\r\n    '100', v100\r\n  );\r\n\r\n  update public.points_wheel_probability_v2 c\r\n     set p10 = v10,\r\n         p20 = v20,\r\n         p30 = v30,\r\n         p50 = v50,\r\n         p60 = v60,\r\n         p80 = v80,\r\n         p100 = v100,\r\n         updated_at = v_now,\r\n         updated_by = auth.uid()\r\n   where c.id = 1;\r\n\r\n  if v_before is distinct from v_after then\r\n    insert into public.points_wheel_probability_logs_v2 (\r\n      before_config,\r\n      after_config,\r\n      created_at,\r\n      changed_by\r\n    ) values (\r\n      v_before,\r\n      v_after,\r\n      v_now,\r\n      auth.uid()\r\n    );\r\n  end if;\r\n\r\n  return query\r\n  select\r\n    x.amount,\r\n    x.probability_bp,\r\n    x.probability_bp::numeric / 100,\r\n    v_now\r\n  from (\r\n    values\r\n      (1, 10,  v10),\r\n      (2, 20,  v20),\r\n      (3, 30,  v30),\r\n      (4, 50,  v50),\r\n      (5, 60,  v60),\r\n      (6, 80,  v80),\r\n      (7, 100, v100)\r\n  ) as x(sort_order, amount, probability_bp)\r\n  order by x.sort_order;\r\nend;\r\n$function$\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.points_admin_set_wheel_probabilities_v2(p_config jsonb)\n RETURNS TABLE(amount integer, probability_bp integer, probability_percent numeric, updated_at timestamp with time zone)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\ndeclare\r\n  v10 integer;\r\n  v20 integer;\r\n  v30 integer;\r\n  v50 integer;\r\n  v60 integer;\r\n  v80 integer;\r\n  v100 integer;\r\n  v_sum integer;\r\n  v_key_count integer;\r\n  v_before jsonb;\r\n  v_after jsonb;\r\n  v_now timestamptz := clock_timestamp();\r\nbegin\r\n  if not coalesce(public.points_is_admin(), false) then\r\n    raise exception 'Admin only' using errcode = '42501';\r\n  end if;\r\n\r\n  if p_config is null or jsonb_typeof(p_config) <> 'object' then\r\n    raise exception 'Probability config must be a JSON object'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  /* 用官方 jsonb_object_keys() 统计对象 key 数，替代旧版错误的对象长度调用。 */\r\n  select count(*)::integer\r\n    into v_key_count\r\n  from pg_catalog.jsonb_object_keys(p_config);\r\n\r\n  if v_key_count <> 7\r\n     or not (p_config ? '10')\r\n     or not (p_config ? '20')\r\n     or not (p_config ? '30')\r\n     or not (p_config ? '50')\r\n     or not (p_config ? '60')\r\n     or not (p_config ? '80')\r\n     or not (p_config ? '100') then\r\n    raise exception 'Probability config must contain exactly 10,20,30,50,60,80,100'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  /* JSON null 不允许进入后面的整数计算。 */\r\n  if (p_config ->> '10')  is null\r\n     or (p_config ->> '20')  is null\r\n     or (p_config ->> '30')  is null\r\n     or (p_config ->> '50')  is null\r\n     or (p_config ->> '60')  is null\r\n     or (p_config ->> '80')  is null\r\n     or (p_config ->> '100') is null then\r\n    raise exception 'Every probability must be a non-null integer basis-point value'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  begin\r\n    v10  := (p_config ->> '10')::integer;\r\n    v20  := (p_config ->> '20')::integer;\r\n    v30  := (p_config ->> '30')::integer;\r\n    v50  := (p_config ->> '50')::integer;\r\n    v60  := (p_config ->> '60')::integer;\r\n    v80  := (p_config ->> '80')::integer;\r\n    v100 := (p_config ->> '100')::integer;\r\n  exception\r\n    when invalid_text_representation or numeric_value_out_of_range then\r\n      raise exception 'Every probability must be an integer basis-point value'\r\n        using errcode = '22023';\r\n  end;\r\n\r\n  if least(v10, v20, v30, v50, v60, v80, v100) < 0\r\n     or greatest(v10, v20, v30, v50, v60, v80, v100) > 10000 then\r\n    raise exception 'Each probability must be between 0 and 10000'\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  v_sum := v10 + v20 + v30 + v50 + v60 + v80 + v100;\r\n  if v_sum <> 10000 then\r\n    raise exception 'Probability sum must equal 10000, got %', v_sum\r\n      using errcode = '22023';\r\n  end if;\r\n\r\n  /* 保底 singleton；正常情况下 id=1 已存在。 */\r\n  insert into public.points_wheel_probability_v2 (\r\n    id, p10, p20, p30, p50, p60, p80, p100, updated_at, updated_by\r\n  ) values (\r\n    1, 1500, 3500, 3000, 900, 600, 300, 200, v_now, null\r\n  )\r\n  on conflict (id) do nothing;\r\n\r\n  select jsonb_build_object(\r\n           '10', c.p10,\r\n           '20', c.p20,\r\n           '30', c.p30,\r\n           '50', c.p50,\r\n           '60', c.p60,\r\n           '80', c.p80,\r\n           '100', c.p100\r\n         )\r\n    into v_before\r\n  from public.points_wheel_probability_v2 c\r\n  where c.id = 1\r\n  for update;\r\n\r\n  if v_before is null then\r\n    raise exception 'Probability singleton not found'\r\n      using errcode = 'P0001';\r\n  end if;\r\n\r\n  v_after := jsonb_build_object(\r\n    '10', v10,\r\n    '20', v20,\r\n    '30', v30,\r\n    '50', v50,\r\n    '60', v60,\r\n    '80', v80,\r\n    '100', v100\r\n  );\r\n\r\n  update public.points_wheel_probability_v2 c\r\n     set p10 = v10,\r\n         p20 = v20,\r\n         p30 = v30,\r\n         p50 = v50,\r\n         p60 = v60,\r\n         p80 = v80,\r\n         p100 = v100,\r\n         updated_at = v_now,\r\n         updated_by = auth.uid()\r\n   where c.id = 1;\r\n\r\n  if v_before is distinct from v_after then\r\n    insert into public.points_wheel_probability_logs_v2 (\r\n      before_config,\r\n      after_config,\r\n      created_at,\r\n      changed_by\r\n    ) values (\r\n      v_before,\r\n      v_after,\r\n      v_now,\r\n      auth.uid()\r\n    );\r\n  end if;\r\n\r\n  return query\r\n  select\r\n    x.amount,\r\n    x.probability_bp,\r\n    x.probability_bp::numeric / 100,\r\n    v_now\r\n  from (\r\n    values\r\n      (1, 10,  v10),\r\n      (2, 20,  v20),\r\n      (3, 30,  v30),\r\n      (4, 50,  v50),\r\n      (5, 60,  v60),\r\n      (6, 80,  v80),\r\n      (7, 100, v100)\r\n  ) as x(sort_order, amount, probability_bp)\r\n  order by x.sort_order;\r\nend;\r\n$function$\n",
       "configuration": [
         "search_path=\"\""
       ],
@@ -860,7 +860,7 @@
       "schema": "public",
       "comment": null,
       "arguments": "",
-      "definition": "CREATE OR REPLACE FUNCTION public.points_get_wheel_totals()\n RETURNS TABLE(total_won bigint, total_settled bigint)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\n  select\r\n    coalesce((\r\n      select sum(greatest(coalesce(l.cash_delta,0),0))::bigint\r\n      from public.points_wheel_logs l\r\n      where l.action='spin_win' and l.hidden_at is null\r\n    ),0::bigint),\r\n    coalesce((\r\n      select sum(greatest(coalesce(w.amount,0),0))::bigint\r\n      from public.points_withdrawals w\r\n      where w.status='settled' and w.hidden_at is null\r\n    ),0::bigint);\r\n$function$\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.points_get_wheel_totals()\n RETURNS TABLE(total_won bigint, total_settled bigint)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\n  select\r\n    coalesce((\r\n      select sum(greatest(coalesce(l.cash_delta,0),0))::bigint\r\n      from public.points_wheel_logs l\r\n      where l.action='spin_win'\r\n    ),0::bigint),\r\n    coalesce((\r\n      select sum(greatest(coalesce(w.amount,0),0))::bigint\r\n      from public.points_withdrawals w\r\n      where w.status='settled'\r\n    ),0::bigint);\r\n$function$\n",
       "configuration": [
         "search_path=\"\""
       ],
@@ -1618,14 +1618,14 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_redeem_cash",
       "owner": "postgres",
       "result": "TABLE(score numeric, spin_chances integer, cash_balance integer, redeemed_cash integer, score_updated_at timestamp with time zone, wheel_updated_at timestamp with time zone, score_log_id bigint, wheel_log_id bigint)",
       "schema": "public",
       "comment": null,
       "arguments": "",
-      "definition": "CREATE OR REPLACE FUNCTION public.points_redeem_cash()\n RETURNS TABLE(score numeric, spin_chances integer, cash_balance integer, redeemed_cash integer, score_updated_at timestamp with time zone, wheel_updated_at timestamp with time zone, score_log_id bigint, wheel_log_id bigint)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\r\ndeclare\r\n  v_member_id bigint;\r\n  v_score_before numeric;\r\n  v_score_after numeric;\r\n  v_chances integer;\r\n  v_cash_before integer;\r\n  v_cash_after integer;\r\n  v_now timestamptz := clock_timestamp();\r\n  v_score_log_id bigint;\r\n  v_wheel_log_id bigint;\r\nbegin\r\n  if auth.uid() is not null then\r\n    raise exception 'Guest mode required' using errcode = '42501';\r\n  end if;\r\n\r\n  select m.id, m.score\r\n    into v_member_id, v_score_before\r\n  from public.members m\r\n  where m.active = true\r\n  order by m.id asc\r\n  limit 1\r\n  for update;\r\n\r\n  if v_member_id is null then\r\n    raise exception 'Score object not found' using errcode = 'P0001';\r\n  end if;\r\n\r\n  if v_score_before < 10 then\r\n    raise exception 'Insufficient score: at least 10 points are required'\r\n      using errcode = 'P0001';\r\n  end if;\r\n\r\n  select w.spin_chances, w.cash_balance\r\n    into v_chances, v_cash_before\r\n  from public.points_wheel_state w\r\n  where w.id = 1\r\n  for update;\r\n\r\n  v_score_after := v_score_before - 10;\r\n  v_cash_after := v_cash_before + 30;\r\n\r\n  update public.members\r\n  set score = v_score_after\r\n  where id = v_member_id;\r\n\r\n  update public.points_wheel_state\r\n  set cash_balance = v_cash_after,\r\n      updated_at = v_now\r\n  where id = 1;\r\n\r\n  insert into public.score_logs (\r\n    member_id, delta, reason, operator_id, created_at\r\n  ) values (\r\n    v_member_id, -10, '兑换 ¥30 可提现余额', null, v_now\r\n  ) returning id into v_score_log_id;\r\n\r\n  insert into public.points_wheel_logs (\r\n    action, prize_amount, roll,\r\n    chance_delta, chance_before, chance_after,\r\n    cash_delta, cash_before, cash_after,\r\n    reason, created_at, changed_by\r\n  ) values (\r\n    'cash_redeem', null, null,\r\n    0, v_chances, v_chances,\r\n    30, v_cash_before, v_cash_after,\r\n    '10 分兑换 ¥30 可提现余额', v_now, null\r\n  ) returning id into v_wheel_log_id;\r\n\r\n  return query\r\n  select\r\n    v_score_after, v_chances, v_cash_after, 30,\r\n    v_now, v_now, v_score_log_id, v_wheel_log_id;\r\nend;\r\n$function$\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.points_redeem_cash()\n RETURNS TABLE(score numeric, spin_chances integer, cash_balance integer, redeemed_cash integer, score_updated_at timestamp with time zone, wheel_updated_at timestamp with time zone, score_log_id bigint, wheel_log_id bigint)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'Cash redemption retired' USING errcode='42501';\nEND\n$function$\n",
       "configuration": [
         "search_path=\"\""
       ],
@@ -1708,7 +1708,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_activate_challenge_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -1723,7 +1723,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_activate_lucky100",
       "owner": "postgres",
       "result": "TABLE(score numeric, inventory jsonb, weekly_counts jsonb, equipped_one_shot text, lucky100_remaining integer)",
@@ -1738,7 +1738,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_activate_lucky100_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -1753,7 +1753,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_claim_weekly_mystery_box",
       "owner": "postgres",
       "result": "jsonb",
@@ -1858,7 +1858,7 @@
       "identity_arguments": "p_source text"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_open_free_mystery_box",
       "owner": "postgres",
       "result": "jsonb",
@@ -1873,7 +1873,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_open_mystery_box",
       "owner": "postgres",
       "result": "jsonb",
@@ -1888,7 +1888,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_prepare_spin_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -1933,7 +1933,7 @@
       "identity_arguments": "p_roll integer, p_lucky100 boolean, p_no10 boolean"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_purchase",
       "owner": "postgres",
       "result": "TABLE(item_code text, score numeric, inventory jsonb, weekly_counts jsonb, equipped_one_shot text, lucky100_remaining integer, spin_chances integer, cash_balance integer)",
@@ -1948,7 +1948,7 @@
       "identity_arguments": "p_item_code text"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_purchase_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -1963,7 +1963,7 @@
       "identity_arguments": "p_item_code text"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_resolve_pending_spin_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -1978,7 +1978,7 @@
       "identity_arguments": "p_choice text"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_set_equipped",
       "owner": "postgres",
       "result": "TABLE(score numeric, inventory jsonb, weekly_counts jsonb, equipped_one_shot text, lucky100_remaining integer)",
@@ -1993,7 +1993,7 @@
       "identity_arguments": "p_item_code text"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_set_selection_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -2023,7 +2023,7 @@
       "identity_arguments": "p_chance_before integer, p_reserved boolean, p_roll1 integer, p_prize1 integer, p_roll2 integer, p_prize2 integer, p_visual_prize integer, p_payout integer, p_modifier text, p_wish_target integer, p_lucky_applied boolean, p_refund_chance boolean, p_decision_type text, p_decision_choice text, p_consume_modifier boolean"
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_spin_wheel",
       "owner": "postgres",
       "result": "TABLE(spin_chances integer, cash_balance integer, prize_amount integer, roll integer, wheel_updated_at timestamp with time zone, wheel_log_id bigint, modifier text, first_prize integer, second_prize integer, lucky100_remaining integer, lucky100_applied boolean)",
@@ -2038,7 +2038,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_shop_spin_wheel_v2",
       "owner": "postgres",
       "result": "jsonb",
@@ -2068,7 +2068,7 @@
       "identity_arguments": ""
     },
     {
-      "acl": "{postgres=X/postgres,anon=X/postgres}",
+      "acl": "{postgres=X/postgres,anon=/postgres,authenticated=/postgres}",
       "name": "points_spin_wheel",
       "owner": "postgres",
       "result": "TABLE(spin_chances integer, cash_balance integer, prize_amount integer, roll integer, wheel_updated_at timestamp with time zone, wheel_log_id bigint)",
@@ -2315,12 +2315,42 @@
       "schema": "public",
       "comment": null,
       "arguments": "p_before text DEFAULT NULL::text",
-      "definition": "CREATE OR REPLACE FUNCTION public.points_notifications_get_todos(p_before text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE actor text:=points_notice.actor(); administrator boolean:=actor LIKE 'admin:%';\n cursor_data jsonb:=p_before::jsonb; entries jsonb; total bigint; BEGIN\n WITH todos AS (\n  SELECT 'family:'||t.id AS key,t.id::text AS target,'kitchen'::text AS route,'家事'::text AS category,\n   t.title AS title,CASE t.status WHEN 'review' THEN '待验收' WHEN 'rework' THEN '需返工' ELSE '待完成' END AS status,\n   CASE t.status WHEN 'review' THEN '宝宝已提交，等你验收' WHEN 'rework' THEN coalesce(nullif(t.comment,''),'完成返工后重新提交') ELSE coalesce(nullif(t.note,''),'完成后提交哥哥验收') END AS body,t.updated_at AS at\n  FROM public.points_family_tasks t\n  WHERE CASE WHEN administrator THEN t.status='review' ELSE t.status IN ('pending','rework') END\n  UNION ALL\n  SELECT 'withdrawal:'||w.id,w.id::text,'withdrawals','提现','提现 ¥'||w.amount,'待兑现','确认实际兑现后完成申请',w.requested_at\n  FROM public.points_withdrawals w WHERE administrator AND w.status='pending' AND w.hidden_at IS NULL\n ), page AS (\n  SELECT * FROM todos WHERE p_before IS NULL OR (at,key)<((cursor_data->>'at')::timestamptz,cursor_data->>'id')\n  ORDER BY at DESC,key DESC LIMIT 31\n )\n SELECT (SELECT count(*) FROM todos),coalesce(jsonb_agg(jsonb_build_object('id',key,'target',target,'route',route,'category',category,'title',title,'status',status,'body',body,'at',at) ORDER BY at DESC,key DESC),'[]') INTO total,entries FROM page;\n RETURN jsonb_build_object('admin',administrator,'total',total,'items',\n  (SELECT coalesce(jsonb_agg(x ORDER BY n),'[]') FROM jsonb_array_elements(entries) WITH ORDINALITY e(x,n) WHERE n<=30),\n  'more',jsonb_array_length(entries)>30,'cursor',CASE WHEN jsonb_array_length(entries)>30 THEN jsonb_build_object('at',entries->29->>'at','id',entries->29->>'id')::text END);\nEND $function$\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.points_notifications_get_todos(p_before text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE actor text:=points_notice.actor(); administrator boolean:=actor LIKE 'admin:%';\n cursor_data jsonb:=p_before::jsonb; entries jsonb; total bigint; BEGIN\n WITH todos AS (\n  SELECT 'withdrawal:'||w.id AS key,w.id::text AS target,'withdrawals'::text AS route,'提现'::text AS category,\n   '提现 ¥'||w.amount AS title,'待兑现'::text AS status,'确认实际兑现后完成申请'::text AS body,w.requested_at AS at\n  FROM public.points_withdrawals w WHERE administrator AND w.status='pending' AND w.hidden_at IS NULL\n ), page AS (\n  SELECT * FROM todos WHERE p_before IS NULL OR (at,key)<((cursor_data->>'at')::timestamptz,cursor_data->>'id')\n  ORDER BY at DESC,key DESC LIMIT 31\n )\n SELECT (SELECT count(*) FROM todos),coalesce(jsonb_agg(jsonb_build_object('id',key,'target',target,'route',route,'category',category,'title',title,'status',status,'body',body,'at',at) ORDER BY at DESC,key DESC),'[]') INTO total,entries FROM page;\n RETURN jsonb_build_object('admin',administrator,'total',total,'items',\n  (SELECT coalesce(jsonb_agg(x ORDER BY n),'[]') FROM jsonb_array_elements(entries) WITH ORDINALITY e(x,n) WHERE n<=30),\n  'more',jsonb_array_length(entries)>30,'cursor',CASE WHEN jsonb_array_length(entries)>30 THEN jsonb_build_object('at',entries->29->>'at','id',entries->29->>'id')::text END);\nEND $function$\n",
       "configuration": [
         "search_path=\"\""
       ],
       "security_definer": true,
       "identity_arguments": "p_before text"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres}",
+      "name": "points_get_play",
+      "owner": "postgres",
+      "result": "jsonb",
+      "schema": "public",
+      "comment": null,
+      "arguments": "",
+      "definition": "CREATE OR REPLACE FUNCTION public.points_get_play()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE s public.points_play_state; cfg public.points_wheel_probability_v2;\n  first_day timestamptz:=date_trunc('month',now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai';\n  admin boolean:=coalesce(public.points_is_admin(),false); stats jsonb;\nBEGIN\n  SELECT * INTO s FROM public.points_play_state WHERE id=1;\n  SELECT * INTO cfg FROM public.points_wheel_probability_v2 WHERE id=1;\n  IF admin THEN\n    SELECT jsonb_build_object('won',coalesce(sum(cash_delta),0),'count',count(*),\n      'paid',(SELECT coalesce(sum(amount),0) FROM public.points_withdrawals WHERE status='settled' AND settled_at>=first_day),\n      'due',(SELECT coalesce(sum(amount),0) FROM public.points_withdrawals WHERE status='pending'))\n      INTO stats FROM public.points_wheel_logs WHERE action='spin_win' AND created_at>=first_day;\n  END IF;\n  RETURN jsonb_build_object('inventory',coalesce(s.inventory,'{}'::jsonb),'pending',s.pending,\n    'available',s.claimed IS DISTINCT FROM public.points_shop_current_week_start(),\n    'letter',CASE WHEN admin OR s.opened THEN s.letter END,'opened',s.opened,\n    'sent',s.sent=public.points_shop_current_week_start(),'stats',stats,\n    'odds',jsonb_build_object('10',cfg.p10,'20',cfg.p20,'30',cfg.p30,'50',cfg.p50,'60',cfg.p60,'80',cfg.p80,'100',cfg.p100));\nEND\n$function$",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true,
+      "identity_arguments": ""
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres}",
+      "name": "points_play",
+      "owner": "postgres",
+      "result": "jsonb",
+      "schema": "public",
+      "comment": null,
+      "arguments": "p_action text, p_payload jsonb, p_operation_id uuid",
+      "definition": "CREATE OR REPLACE FUNCTION public.points_play(p_action text, p_payload jsonb, p_operation_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nDECLARE\n  s public.points_play_state; w public.points_wheel_state; receipt public.points_play_operations;\n  who text:=coalesce(auth.uid()::text,'guest'); req jsonb:=jsonb_build_array(p_action,p_payload);\n  code text:=coalesce(p_payload->>'code','plain'); choices text[]:=ARRAY['heart','duo','stars'];\n  item boolean:=code=ANY(choices); n integer; delta integer; result jsonb:='{}';\n  r integer; second integer; prize integer; base integer; label text; note text;\n  current_week date:=public.points_shop_current_week_start();\nBEGIN\n  IF p_operation_id IS NULL OR jsonb_typeof(p_payload) IS DISTINCT FROM 'object' OR p_action IS NULL THEN\n    RAISE EXCEPTION 'Invalid request' USING errcode='22023';\n  END IF;\n  IF p_action IN ('adjust','letter') THEN\n    IF NOT coalesce(public.points_is_admin(),false) THEN RAISE EXCEPTION 'Admin only' USING errcode='42501'; END IF;\n  ELSIF auth.uid() IS NOT NULL THEN RAISE EXCEPTION 'Guest only' USING errcode='42501'; END IF;\n  INSERT INTO public.points_play_state(id) VALUES(1) ON CONFLICT DO NOTHING;\n  SELECT * INTO s FROM public.points_play_state WHERE id=1 FOR UPDATE;\n  SELECT * INTO receipt FROM public.points_play_operations WHERE operation_id=p_operation_id;\n  IF FOUND THEN\n    IF who<>receipt.actor OR receipt.request<>req THEN RAISE EXCEPTION 'Operation conflict' USING errcode='22023'; END IF;\n    RETURN receipt.response;\n  END IF;\n  n:=coalesce((s.inventory->>code)::integer,0);\n  IF p_action='letter' THEN\n    note:=btrim(coalesce(p_payload->>'text',''));\n    IF length(note) NOT BETWEEN 1 AND 160 OR s.sent=current_week THEN RAISE EXCEPTION 'Letter unavailable'; END IF;\n    s.letter:=note; s.sent:=current_week; s.opened:=false;\n  ELSIF p_action='adjust' AND item THEN\n    delta:=(p_payload->>'delta')::integer;\n    IF delta IS NULL OR delta NOT IN (-1,1) OR n+delta NOT BETWEEN 0 AND 999 THEN RAISE EXCEPTION 'Invalid count'; END IF;\n    s.inventory:=jsonb_set(s.inventory,ARRAY[code],to_jsonb(n+delta));\n  ELSIF p_action='gift' THEN\n    IF s.claimed=current_week THEN RAISE EXCEPTION 'Already claimed'; END IF;\n    code:=choices[1+public.points_secure_roll_10000()%3];\n    s.claimed:=current_week;\n    s.inventory:=jsonb_set(s.inventory,ARRAY[code],to_jsonb(coalesce((s.inventory->>code)::integer,0)+1));\n    result:=jsonb_build_object('gift',code);\n  ELSIF p_action='buy' AND code='wheel_ticket' THEN\n    PERFORM public.points_redeem_wheel_chance();\n    INSERT INTO public.points_shop_purchase_logs(item_code,price,week_start) VALUES(code,10,current_week);\n  ELSIF p_action IN ('spin','resolve') THEN\n    SELECT * INTO STRICT w FROM public.points_wheel_state WHERE id=1 FOR UPDATE;\n    IF p_action='spin' THEN\n      IF s.pending IS NOT NULL OR w.spin_chances<1 OR (code<>'plain' AND NOT item) OR (item AND n<1) THEN\n        RAISE EXCEPTION 'Spin unavailable'; END IF;\n      r:=public.points_secure_roll_10000();\n      IF code='duo' THEN\n        IF coalesce(p_payload->>'side','') NOT IN ('moon','sun') THEN RAISE EXCEPTION 'Choose envelope'; END IF;\n        second:=public.points_secure_roll_10000();\n        IF p_payload->>'side'='sun' THEN r:=second; END IF;\n      END IF;\n      base:=public.points_wheel_prize_for_roll(r); prize:=base;\n      IF base IS NULL THEN RAISE EXCEPTION 'Missing probability'; END IF;\n      IF item AND (code<>'heart' OR base IN (20,30)) THEN\n        s.inventory:=jsonb_set(s.inventory,ARRAY[code],to_jsonb(n-1));\n      END IF;\n      IF code='heart' AND base IN (20,30) THEN\n        s.pending:=jsonb_build_object('id',p_operation_id,'prize',base,'roll',r,'before',w.spin_chances);\n      END IF;\n      label:=CASE code WHEN 'duo' THEN '命运双签' WHEN 'stars' THEN '星光寻宝' ELSE '幸运转盘' END;\n      UPDATE public.points_wheel_state SET spin_chances=spin_chances-1,updated_at=now() WHERE id=1;\n    ELSE\n      IF s.pending IS NULL OR (p_payload->>'id') IS DISTINCT FROM (s.pending->>'id') OR\n         coalesce(p_payload->>'choice','') NOT IN ('keep','risk') THEN RAISE EXCEPTION 'Decision expired'; END IF;\n      r:=(s.pending->>'roll')::integer; base:=(s.pending->>'prize')::integer;\n      w.spin_chances:=(s.pending->>'before')::integer;\n      s.pending:=NULL; prize:=base; label:='心跳时刻 · 收下原奖';\n      IF p_payload->>'choice'='risk' THEN\n        prize:=CASE WHEN public.points_secure_roll_10000()<5000 THEN 10 ELSE base*2-10 END;\n        label:='心跳时刻 · 原奖 ¥'||base;\n      ELSE\n        s.inventory:=jsonb_set(s.inventory,'{heart}',to_jsonb(coalesce((s.inventory->>'heart')::integer,0)+1));\n      END IF;\n    END IF;\n    result:=jsonb_build_object('prize',prize,'roll',r,'pending',s.pending);\n    IF s.pending IS NULL THEN\n      UPDATE public.points_wheel_state SET cash_balance=cash_balance+prize,updated_at=now() WHERE id=1;\n      INSERT INTO public.points_wheel_logs(action,prize_amount,roll,chance_delta,chance_before,chance_after,cash_delta,cash_before,cash_after,reason)\n        VALUES('spin_win',prize,r,-1,w.spin_chances,w.spin_chances-1,prize,w.cash_balance,w.cash_balance+prize,label||' · ¥'||prize);\n      IF s.letter IS NOT NULL AND NOT s.opened THEN\n        s.opened:=true; result:=result||jsonb_build_object('letter',s.letter);\n      END IF;\n    END IF;\n  ELSE RAISE EXCEPTION 'Invalid action' USING errcode='22023'; END IF;\n  UPDATE public.points_play_state SET inventory=s.inventory,pending=s.pending,claimed=s.claimed,letter=s.letter,sent=s.sent,opened=s.opened WHERE id=1;\n  INSERT INTO public.points_play_operations VALUES(p_operation_id,who,req,result);\n  RETURN result;\nEND\n$function$",
+      "configuration": [
+        "search_path=\"\""
+      ],
+      "security_definer": true,
+      "identity_arguments": "p_action text, p_payload jsonb, p_operation_id uuid"
     }
   ],
   "relations": [
@@ -9795,6 +9825,190 @@
       "view_definition": null,
       "parent_relations": null,
       "force_row_security": false
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=/postgres,authenticated=/postgres,service_role=/postgres}",
+      "kind": "r",
+      "name": "points_play_state",
+      "owner": "postgres",
+      "rules": null,
+      "schema": "public",
+      "columns": [
+        {
+          "acl": null,
+          "name": "id",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "position": 1,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "inventory",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "position": 2,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "pending",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "position": 3,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "claimed",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "position": 4,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "letter",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "position": 5,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "sent",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "position": 6,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "opened",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": true,
+          "position": 7,
+          "generated": ""
+        }
+      ],
+      "comment": null,
+      "indexes": [
+        {
+          "name": "points_play_state_pkey",
+          "ready": true,
+          "valid": true,
+          "definition": "CREATE UNIQUE INDEX points_play_state_pkey ON public.points_play_state USING btree (id)"
+        }
+      ],
+      "policies": null,
+      "triggers": null,
+      "constraints": [
+        {
+          "name": "points_play_state_pkey",
+          "type": "p",
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "row_security": true,
+      "partition_key": null,
+      "partition_bound": null,
+      "view_definition": null,
+      "parent_relations": null,
+      "force_row_security": false
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=/postgres,authenticated=/postgres,service_role=/postgres}",
+      "kind": "r",
+      "name": "points_play_operations",
+      "owner": "postgres",
+      "rules": null,
+      "schema": "public",
+      "columns": [
+        {
+          "acl": null,
+          "name": "operation_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "position": 1,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "actor",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "position": 2,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "request",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "position": 3,
+          "generated": ""
+        },
+        {
+          "acl": null,
+          "name": "response",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "position": 4,
+          "generated": ""
+        }
+      ],
+      "comment": null,
+      "indexes": [
+        {
+          "name": "points_play_operations_pkey",
+          "ready": true,
+          "valid": true,
+          "definition": "CREATE UNIQUE INDEX points_play_operations_pkey ON public.points_play_operations USING btree (operation_id)"
+        }
+      ],
+      "policies": null,
+      "triggers": null,
+      "constraints": [
+        {
+          "name": "points_play_operations_pkey",
+          "type": "p",
+          "deferred": false,
+          "validated": true,
+          "deferrable": false,
+          "definition": "PRIMARY KEY (operation_id)"
+        }
+      ],
+      "row_security": true,
+      "partition_key": null,
+      "partition_bound": null,
+      "view_definition": null,
+      "parent_relations": null,
+      "force_row_security": false
     }
   ],
   "sequences": [
@@ -10129,10 +10343,15 @@
     }
   ],
   "initialization_sql": [
-    "INSERT INTO public.points_family_types(code,label,points,position) VALUES\n ('dishes','洗碗',1,1),('cooking','做饭',NULL,2),('floor','扫地 / 拖地',NULL,3),('laundry','洗衣 / 晾衣',NULL,4),\n ('tidying','整理房间',NULL,5),('trash','倒垃圾',NULL,6) ON CONFLICT(code) DO NOTHING;"
+    "INSERT INTO public.points_family_types(code,label,points,position) VALUES\n ('dishes','洗碗',1,1),('cooking','做饭',NULL,2),('floor','扫地 / 拖地',NULL,3),('laundry','洗衣 / 晾衣',NULL,4),\n ('tidying','整理房间',NULL,5),('trash','倒垃圾',NULL,6) ON CONFLICT(code) DO NOTHING;",
+    "INSERT INTO public.points_wheel_probability_v2(id,p10,p20,p30,p50,p60,p80,p100)\nVALUES(1,1500,3500,3000,900,600,300,200) ON CONFLICT(id) DO NOTHING;"
   ],
   "increment": {
-    "base_commit": "d33a2d44c41b6a5c68f24f6aa7ff0cef3eb3e0c7",
-    "data_sql": []
+    "base_commit": "5ac4f6e64e134c7925e3536964b64dbdbce12170",
+    "data_sql": [
+      "INSERT INTO public.points_wheel_probability_v2(id,p10,p20,p30,p50,p60,p80,p100)\nVALUES(1,1500,3500,3000,900,600,300,200) ON CONFLICT(id) DO NOTHING;",
+      "DO $wheel$\nDECLARE previous jsonb; recommended jsonb:='{\"10\":1500,\"20\":3500,\"30\":3000,\"50\":900,\"60\":600,\"80\":300,\"100\":200}';\nBEGIN\n  SELECT jsonb_build_object('10',p10,'20',p20,'30',p30,'50',p50,'60',p60,'80',p80,'100',p100)\n    INTO previous FROM public.points_wheel_probability_v2 WHERE id=1 FOR UPDATE;\n  -- The same release initializes play_state once. Preserve later administrator edits on replay.\n  IF previous IS NOT NULL AND previous<>recommended AND NOT EXISTS (\n    SELECT 1 FROM public.points_play_state WHERE id=1\n  ) THEN\n    UPDATE public.points_wheel_probability_v2 SET p10=1500,p20=3500,p30=3000,p50=900,p60=600,p80=300,p100=200,\n      updated_by=NULL,updated_at=now() WHERE id=1;\n    INSERT INTO public.points_wheel_probability_logs_v2(before_config,after_config) VALUES(previous,recommended);\n  END IF;\nEND $wheel$;",
+      "DO $retire$\nDECLARE prior public.points_shop_pending_spin; w public.points_wheel_state;\nBEGIN\n  SELECT * INTO w FROM public.points_wheel_state WHERE id=1 FOR UPDATE;\n  SELECT * INTO prior FROM public.points_shop_pending_spin WHERE id=1 FOR UPDATE;\n  IF FOUND THEN\n    IF w.id IS NULL THEN RAISE EXCEPTION 'Missing wheel state'; END IF;\n    UPDATE public.points_wheel_state SET cash_balance=cash_balance+prior.initial_prize,updated_at=now() WHERE id=1;\n    INSERT INTO public.points_wheel_logs(action,prize_amount,roll,chance_delta,chance_before,chance_after,cash_delta,cash_before,cash_after,reason)\n    VALUES('spin_win',prior.initial_prize,prior.initial_roll,-1,prior.chance_before,prior.chance_before-1,prior.initial_prize,w.cash_balance,w.cash_balance+prior.initial_prize,'旧版待决定抽奖 · 原奖到账');\n    DELETE FROM public.points_shop_pending_spin WHERE id=1;\n  END IF;\n  UPDATE public.points_shop_inventory SET quantity=0 WHERE quantity>0;\n  UPDATE public.points_shop_state SET equipped_one_shot=NULL,equipped_param=NULL,lucky100_remaining=0,\n    challenge_active=false,challenge_spins_done=0,challenge_hits=0 WHERE id=1;\n  INSERT INTO public.points_play_state(id,claimed)\n  VALUES(1,(SELECT max(week_start) FROM public.points_shop_weekly_feature WHERE discount_claimed_at IS NOT NULL))\n  ON CONFLICT DO NOTHING;\nEND $retire$;"
+    ]
   }
 }

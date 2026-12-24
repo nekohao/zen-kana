@@ -17,7 +17,7 @@ const fixture = `(() => {
     if(name==='points_fat_get_progress') return {data:{configured:true,delta_jin:-3.2,recorded_at:new Date().toISOString(),weeks:[{start:"2026-10-19",end:"2026-10-25",days:0},{start:"2026-10-26",end:"2026-11-01",days:0},{start:"2026-11-02",end:"2026-11-08",days:3,mean:-2},{start:"2026-11-09",end:"2026-11-15",days:1}]},error:null};
     if(name==='points_fat_get_logs') return {data:Array.from({length:10},(_,i)=>({id:i+1,delta_jin:-i*.3,created_at:new Date(Date.now()-(9-i)*86400000).toISOString()})),error:null};
     if(name==='points_fat_admin_get_settings') return {data:[{starting_weight_jin:160}],error:null};
-    if(name==='points_shop_get_state_v2') return {data:{inventory:{},weekly:{},catalog:[]},error:null};
+    if(name==='points_get_play') return {data:{inventory:{},odds:{10:1500,20:3500,30:3000,50:900,60:600,80:300,100:200}},error:null};
     return {data:[],error:null};
   }};
   window.supabase={createClient:()=>db};
@@ -72,7 +72,7 @@ async function open(role="admin", config={}) {
         points_get_state:[{score:100,updated_at:new Date().toISOString()}],
         points_get_wheel_state:[{spin_chances:2,cash_balance:0}],
         points_fat_get_progress:{configured:true,delta_jin:-3.2,recorded_at:new Date().toISOString(),weeks:[{start:"2026-10-19",end:"2026-10-25",days:0},{start:"2026-10-26",end:"2026-11-01",days:0},{start:"2026-11-02",end:"2026-11-08",days:3,mean:-2},{start:"2026-11-09",end:"2026-11-15",days:1}]},
-        points_shop_get_state_v2:{inventory:{},weekly:{},catalog:[]},
+        points_get_play:{inventory:{},odds:{10:1500,20:3500,30:3000,50:900,60:600,80:300,100:200}},
         points_is_admin:false
       };
       return route.fulfill({contentType:"application/json",body:JSON.stringify(states[name] ?? [])});
@@ -205,7 +205,7 @@ try {
   await until(guest,()=>document.querySelector('[data-metric="fat"]'));
   await guest.locator('#fatStartingWeightBtn').evaluate(e=>e.click());
   check(await guest.evaluate(()=>__counts.points_fat_admin_get_settings||0),0,'Guest cannot trigger private-weight read');
-  await guest.evaluate(()=>{__modes.points_shop_get_state_v2="hang";});
+  await guest.evaluate(()=>{__modes.points_get_play="hang";});
   await guest.locator("#redeemRewardBtn").click();
   check(await guest.locator("#redeemLayer").evaluate(e=>e.classList.contains("open")),true,"Shop opens before stalled request resolves");
   await guest.keyboard.press("Escape");

@@ -7,8 +7,8 @@
 | src/ | 页面、业务模块、样式、启动和更新源码 |
 | scripts/ | 构建、SQL 生成、仓库校验与提交钩子 |
 | docs/DEVELOPMENT.md | 当前开发、验证、发布与稳定性要求 |
-| docs/PRODUCT.md | 当前小世界、家庭、减脂与权限规则 |
-| tests/ | 可复现回归测试、数据库夹具与唯一家庭预览 |
+| docs/PRODUCT.md | 小世界、转盘、减脂与权限规则 |
+| tests/ | 可复现回归测试、数据库夹具与小世界本地预览 |
 | assets/、images/、ICON/、vendor/ | 发布资源、图标和固定依赖 |
 | sql-backup/ | 当前结构数据与原始只读参考 |
 | schema-full.sql | 最新完整结构与逻辑基线 |
@@ -16,9 +16,11 @@
 
 发布地址和运行资源路径保持不变。index.html、sw.js、version.json 由构建生成，不手工修改。
 
-家庭入口由 src/family.js 装配，首页按日期浏览家事，标题日期与底部操作固定，中间列表独立滚动；做饭通过文字说明记录。菜谱、选菜、菜图和做法已移除，kitchen.css 和 kitchen-refined.css 继续提供家庭布局与控件样式。旧版本哈希资源与历史迁移夹具仅用于兼容及回归。当前减脂增量补齐旧版录入接口授权，为新版录入增加保存确认，并支持首次设置起始体重。
+当前构建仅加载小世界。原家庭模块不再打包，保留历史数据。积分仅兑换转盘机会。默认概率与升级规则见 docs/PRODUCT.md。
 
 ## 常用命令
+
+- 转盘与手机布局验证：node points/tests/play-ui.test.mjs <Playwright 入口> <Chrome 路径>，自动启动独立演示服务
 
 - 构建：node points/scripts/build.mjs
 - 仓库检查：node points/scripts/check-repo.mjs
@@ -29,8 +31,7 @@
 - 待办分页、权限与撤回验证：node points/tests/todos.test.mjs
 - 通知中心界面验证：points/tests/todos-ui.test.mjs（本地预览与 Playwright）
 - 本地预览：node points/tests/family-preview.mjs
-- 家庭日期手势验证：points/tests/family-gestures.test.mjs（本地预览与 Playwright，检查滑动切日、日期显示和误点击）
-- 公共框架验证：points/tests/shared-shell.test.mjs（本地预览与 Playwright，检查两页及三个主题的设置、通知中心与导航一致性）
+- 公共框架验证：points/tests/shared-shell.test.mjs（本地预览与 Playwright，检查三个主题的设置、通知中心及旧链接回退）
 - 设备列表滚动验证：points/tests/device-list-ui.test.mjs（本地预览与 Playwright，逐帧检查展开、收起、延迟和失败时的位置）
 
 本地提交钩子使用 points/scripts/hooks；GitHub 检查复核目录、文档、SQL 和构建资源。

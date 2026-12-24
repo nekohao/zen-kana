@@ -2,7 +2,7 @@
 
 ## 目录职责
 
-运行源码在 src/，构建与维护工具在 scripts/，测试与唯一家庭预览在 tests/。页面发布路径仍为 points/index.html，assets、images、ICON 和 vendor 路径保持不变。
+运行源码在 src/，构建与维护工具在 scripts/，测试与小世界本地预览在 tests/。页面发布路径仍为 points/index.html，assets、images、ICON 和 vendor 路径保持不变。
 
 改对应模块源码；不要手工编辑 index.html、sw.js、version.json 或哈希资源。移动源码不代表修改业务规则。
 

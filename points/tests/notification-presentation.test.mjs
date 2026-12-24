@@ -43,10 +43,10 @@ try{
  vm.runInNewContext(await fs.readFile(new URL('../src/sw.source.js',import.meta.url),'utf8'),{self,URL,Response,AbortController,setTimeout,clearTimeout});
  async function dispatch(name,event){let promise;handlers[name]({...event,waitUntil:p=>promise=p});await promise;}
  await dispatch('push',{data:{json:()=>({title:'宝宝',body:'洗碗已完成，等你验收。',tag,url:scope+'?open=kitchen'})}});
- check(shown[0].title,'宝宝');check(new URL(shown[0].options.data.url).searchParams.get('family_task'),task.id,'task link carried without backend changes');
+ check(shown[0].title,'宝宝');check(shown[0].options.data.url,scope+'index.html','retired task link returns to world');
  check(shown[0].options.tag,tag);
  await dispatch('notificationclick',{notification:{data:shown[0].options.data,close(){}}});check(opened[0],shown[0].options.data.url);
- await dispatch('push',{data:{json:()=>({tag:'points-family-updates',url:scope+'?open=kitchen'})}});check(new URL(shown[1].options.data.url).searchParams.has('family_task'),false,'summary opens list');
+ await dispatch('push',{data:{json:()=>({tag:'points-family-updates',url:scope+'?open=kitchen'})}});check(new URL(shown[1].options.data.url).searchParams.has('family_task'),false,'summary has no task link');
  await dispatch('push',{data:{json:()=>({tag,url:'https://evil.test/?open=kitchen'})}});check(shown[2].options.data.url,scope+'index.html?open=messages','scope protection retained');
  await dispatch('push',{data:{json:()=>({tag:'points-family-0',url:scope+'?open=kitchen'})}});check(new URL(shown[3].options.data.url).searchParams.has('family_task'),false,'invalid task rejected');
  console.log(checks+' concise content, half-point result, task grouping, summary and safe notification-link checks passed.');

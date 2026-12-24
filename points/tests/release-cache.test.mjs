@@ -7,11 +7,12 @@ let checks=0;
 const check=(a,b,label)=>{assert.deepEqual(a,b,label);checks++;};
 const stamp='2026-10-11T14:00:00.000Z';
 const a=await bundle({build:'20261011.701',updatedAt:stamp});
-const b=await bundle({build:'20261011.702',updatedAt:stamp,overrides:{'kitchen.css':await fs.readFile('points/src/kitchen.css','utf8')+'\n/* isolated test change */\n'}});
-check(a.release.assets.length,19,'independent CSS/JS modules without retired kitchen and diamond assets');
+const b=await bundle({build:'20261011.702',updatedAt:stamp,overrides:{'ui-theme.css':await fs.readFile('points/src/ui-theme.css','utf8')+'\n/* isolated test change */\n'}});
+check(a.release.assets.length,15,'independent CSS/JS modules');
+check(a.release.assets.some(f=>/^assets\/(kitchen|family)[.-]/.test(f.url)),false,'no household bundle');
 const changed=b.release.assets.filter(f=>!a.release.assets.some(x=>x.url===f.url));
 check(changed.length,1,'one CSS change alters one asset');
-check(changed[0].url.startsWith('assets/kitchen.'),true,'only kitchen CSS affected');
+check(changed[0].url.startsWith('assets/ui-theme.'),true,'only theme CSS affected');
 check(Buffer.byteLength(a.html)<85000,true,'small shell');
 check(a.html.indexOf('window.PointsReleaseLoadFailed=true')<a.html.indexOf('<link rel="stylesheet"'),true,'resource recovery binds before first stylesheet');
 for(const result of [a,b])for(const [url,body] of result.files){
@@ -20,7 +21,7 @@ for(const result of [a,b])for(const [url,body] of result.files){
  if(url.endsWith('.js'))new vm.Script(body);
 }
 const order=[...a.html.matchAll(/data-points-asset="([^"]+)"/g)].map(m=>m[1]);
-check(order,['startup','runtime','sdk','gestures','family','fat','access','push','notifications','app','theme'],'active module execution order');
+check(order,['startup','runtime','sdk','gestures','fat','access','push','notifications','app','theme'],'active module execution order');
 const scope='https://example.test/points/',shell=scope+'index.html';
 const buckets=new Map(),networkFiles=new Map([...a.files,...b.files]),requests=[],handlers={};
 let offline=false,badAsset=null;

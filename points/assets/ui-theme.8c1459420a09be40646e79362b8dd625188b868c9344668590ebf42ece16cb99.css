@@ -17,11 +17,6 @@
   --ui-soft:#eddbb9; --ui-surface:#fffcf5; --ui-surface-end:#f6f0e5;
   --ui-glass:rgba(255,252,245,.84); --ui-glass-end:rgba(246,240,229,.80);
 }
-#pointsApp[data-ui-theme="kitchen"], #pointsApp [data-ui-theme="kitchen"] {
-  --ui-accent:#94714f; --ui-muted:#8e8276; --ui-wash:#f5efe7;
-  --ui-soft:#e6d7c5; --ui-surface:#fdfbf8; --ui-surface-end:#f3efea;
-  --ui-glass:rgba(253,251,248,.92); --ui-glass-end:rgba(243,239,234,.88);
-}
 #pointsApp[data-ui-theme="fat"], #pointsApp [data-ui-theme="fat"] {
   --ui-accent:#567c67; --ui-muted:#75887b; --ui-wash:#edf5ef;
   --ui-soft:#cfe2d5; --ui-surface:#f9fdf9; --ui-surface-end:#eef4ef;
@@ -103,7 +98,7 @@ body.ui-window-open #pointsApp .home { filter:none!important; }
 #pointsApp .modal-layer.ui-themed.ui-surface :is(.shop-sheet-subtitle,.sheet-subtitle,.login-state) { color:var(--ui-muted)!important; font-size:12px!important; line-height:1.5; }
 #pointsApp .ui-grabber-hitbox { min-height:28px; display:grid; place-items:center; touch-action:none; cursor:grab; user-select:none; }
 #pointsApp .ui-grabber-hitbox .grabber { width:38px; height:5px; margin:0 auto!important; background:rgba(80,80,90,.22); }
-#pointsApp .modal-layer.ui-themed.ui-surface :is(.settings-group,.fat-reward-card,.shop-inventory-row,.admin-inventory-row) {
+#pointsApp .modal-layer.ui-themed.ui-surface :is(.settings-group,.shop-inventory-row,.admin-inventory-row) {
   background:rgba(255,255,255,.62)!important; border:1px solid var(--ui-border)!important;
   border-radius:18px!important; box-shadow:0 5px 16px rgba(44,48,64,.03),inset 0 1px 0 rgba(255,255,255,.75)!important;
 }
@@ -121,13 +116,11 @@ body.ui-window-open #pointsApp .home { filter:none!important; }
   min-height:0; height:100%; padding:0 6px; display:grid; place-items:center;
   border-radius:8px; line-height:1; color:var(--ui-muted); font-weight:600;
 }
-#pointsApp .modal-layer.ui-themed.ui-surface :is(.shop-inventory-action,.fat-reward-button,.sheet-button.primary) {
+#pointsApp .modal-layer.ui-themed.ui-surface :is(.shop-inventory-action,.sheet-button.primary) {
   min-height:42px; border-radius:13px!important; background:var(--ui-wash)!important;
   color:var(--ui-accent)!important; font-size:13px; font-weight:700;
 }
-#pointsApp .modal-layer.ui-themed.ui-surface .fat-reward-featured { color:var(--ui-accent)!important; background:linear-gradient(135deg,var(--ui-wash),#fff)!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface .fat-reward-card p { font-size:12px; line-height:1.55; }
-#pointsApp .modal-layer.ui-themed.ui-surface :is(.fat-reward-caption,.shop-inventory-copy small,.shop-section-head small) { font-size:11px; }
+#pointsApp .modal-layer.ui-themed.ui-surface :is(.shop-inventory-copy small,.shop-section-head small) { font-size:11px; }
 #pointsApp .overview-backdrop { background:rgba(45,49,62,.10)!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; transition:opacity .20s ease!important; }
 #pointsApp .overview-shell { width:min(calc(100% - 32px),580px)!important; border-radius:28px 28px 0 0!important; background:linear-gradient(145deg,var(--ui-surface),var(--ui-surface-end))!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; box-shadow:var(--ui-shadow)!important; transition:transform .32s var(--ui-ease)!important; }
 #pointsApp .overview.dragging .overview-shell { transition:none!important; }
@@ -258,14 +251,7 @@ body:has(#pointsApp) .cute-doodle { opacity:.28; }
   position:relative; margin-top:16px; grid-template-columns:minmax(0,1fr); grid-template-rows:48px;
   align-content:center; justify-items:stretch; gap:10px;
 }
-#pointsApp .home.fat-rewards-admin .fat-home-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #pointsApp .home .fat-home-actions > .fat-record-button { grid-row:1; }
-#pointsApp .home .fat-home-actions > .fat-diamond-summary {
-  position:absolute; grid-area:auto; left:0; right:0; bottom:calc(50% + 33px); margin:0;
-}
-#pointsApp .home.fat-rewards-admin .fat-home-actions > .fat-service-notice {
-  position:absolute; left:0; right:0; top:calc(50% + 30px); margin:0;
-}
 #pointsApp .home :is(.score-button,.wheel-side-button,.fat-record-button,.redeem-button) {
   height:48px; min-height:48px; border:1px solid var(--ui-line)!important; border-radius:15px!important;
   background:rgba(255,255,255,.88)!important; color:var(--ui-accent)!important;
@@ -290,7 +276,6 @@ body:has(#pointsApp) .cute-doodle { opacity:.28; }
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8h14M5 16h14M9 5v6M15 13v6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8h14M5 16h14M9 5v6M15 13v6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
 }
-#pointsApp .home .fat-diamond-summary { color:var(--ui-muted); font-size:12px; font-weight:500; }
 #pointsApp .home .wheel-disk { border-width:3px; box-shadow:0 6px 18px rgba(34,32,47,.08),inset 0 0 0 1px rgba(255,255,255,.4); }
 #pointsApp .home .bottom-zone { width:100%; align-items:center; }
 #pointsApp[data-ui-theme] .home .overview-button {
@@ -302,7 +287,7 @@ body:has(#pointsApp) .cute-doodle { opacity:.28; }
 #pointsApp .home .overview-button::before { content:none; }
 #pointsApp .home .overview-button svg { width:14px; height:14px; stroke-width:1.8; opacity:.65; }
 #pointsApp .home .pressable:active { transform:scale(.98); opacity:.88; }
-#pointsApp .modal-layer.ui-themed.ui-surface :is(.settings-group,.fat-reward-card,.shop-inventory-row,.admin-inventory-row),
+#pointsApp .modal-layer.ui-themed.ui-surface :is(.settings-group,.shop-inventory-row,.admin-inventory-row),
 #pointsApp .overview :is(.card,.overview-quick-card) {
   background:rgba(255,255,255,.86)!important; border:1px solid var(--ui-line)!important;
   box-shadow:none!important;
@@ -319,12 +304,11 @@ body:has(#pointsApp) .cute-doodle { opacity:.28; }
 #pointsApp .modal-layer.ui-themed.ui-surface :is(.shop-featured-label,.shop-featured-copy p) { font-size:12px; font-weight:500; }
 #pointsApp .modal-layer.ui-themed.ui-surface .shop-section-kicker { font-size:11px; font-weight:600; letter-spacing:.02em; }
 #pointsApp .modal-layer.ui-themed.ui-surface :is(.sheet-title,.alert-title) { letter-spacing:-.015em; }
-#pointsApp .modal-layer.ui-themed.ui-surface :is(.sheet-button,.shop-inventory-action,.fat-reward-button) { font-weight:600; }
+#pointsApp .modal-layer.ui-themed.ui-surface :is(.sheet-button,.shop-inventory-action) { font-weight:600; }
 #pointsApp .modal-layer.ui-themed.ui-surface .settings-label { color:var(--secondary)!important; font-size:12px!important; font-weight:600!important; }
 #pointsApp .modal-layer.ui-themed.ui-surface .settings-row { font-size:14px!important; font-weight:550; }
 #pointsApp .modal-layer.ui-themed.ui-surface .settings-value { font-size:12px; }
 #pointsApp .modal-layer.ui-themed.ui-surface .alert-message { font-weight:400; }
-#pointsApp .modal-layer.ui-themed.ui-surface .fat-reward-card p { font-size:12px; line-height:1.65; }
 #pointsApp .overview .overview-quick-copy { font-size:12px; color:var(--secondary); }
 #pointsApp .overview .section-title { font-size:15px; font-weight:650; }
 @media (max-width:350px) {
@@ -349,53 +333,135 @@ body:has(#pointsApp) .cute-doodle { opacity:.28; }
 
 /* The three home modules share the same message, lens and action slots. */
 #pointsApp .home .fat-home-content { gap:0; }
-#pointsApp .home #fatHomeTitle { display:none; }
 #pointsApp .home .fat-home-content .reward-message { overflow:visible; }
-#pointsApp .home .fat-home-content .fat-status-switch { margin:0; height:36px; min-height:36px; flex:0 0 36px; }
-#pointsApp .home .fat-home-content .fat-status-switch .segment { height:28px; min-height:28px; padding:3px 12px; }
 #pointsApp .home #fatHomeMeta { margin-top:5px; font-size:11px; line-height:18px; }
 #pointsApp .home .fat-home-actions { height:104px; min-height:104px; margin-top:16px; }
 #pointsApp .home .fat-home-actions > .fat-record-button { width:100%; }
 #pointsApp .home .fat-value { font-size:clamp(68px,21vw,84px); }
 @media(max-height:700px) {
   #pointsApp .home .fat-home-actions { height:78px; min-height:78px; margin-top:10px; }
-  #pointsApp .home .fat-home-content .fat-status-switch { height:32px; min-height:32px; flex-basis:32px; }
-  #pointsApp .home .fat-home-content .fat-status-switch .segment { height:24px; min-height:24px; }
   #pointsApp .home #fatHomeMeta { margin-top:2px; font-size:10px; line-height:16px; }
   #pointsApp .home .fat-value { font-size:clamp(52px,17vw,72px); }
 }
 
 #pointsApp .home .score-lens-wrap { animation:none!important; }
 
+/* Crossfade only the module. The navigation and the rest of the page stay live. */
+html.world-metric-transition { view-transition-name:none; }
+.world-metric-transition #pointsApp .home:not(.fat-active) #metricEyebrow {
+  view-transition-name:world-metric-caption;
+}
+.world-metric-transition #pointsApp .home.fat-active #fatHomeMeta {
+  view-transition-name:world-metric-fat-caption;
+}
+.world-metric-transition #pointsApp .home:not(.fat-active) #scoreRefreshBtn .score-lens,
+.world-metric-transition #pointsApp .home.fat-active #fatRefreshBtn .fat-lens {
+  view-transition-name:world-metric-dial;
+}
+.world-metric-transition #pointsApp .home:not(.wheel-active):not(.fat-active) #scoreValue {
+  view-transition-name:world-metric-score;
+}
+.world-metric-transition #pointsApp .home.wheel-active:not(.fat-active) #wheelStage {
+  view-transition-name:world-metric-wheel;
+}
+.world-metric-transition #pointsApp .home.fat-active .fat-value-stack {
+  view-transition-name:world-metric-fat;
+}
+.world-metric-transition #pointsApp .home :is(.score-lens,#scoreValue,#wheelStage,.wheel-actions,.admin-controls,#redeemRewardBtn) {
+  transition:none!important;
+}
+.world-metric-transition #pointsApp .home:not(.admin-mode):not(.wheel-active):not(.fat-active) #redeemRewardBtn,
+.world-metric-transition #pointsApp .home.admin-mode:not(.wheel-active):not(.fat-active) .admin-controls:not(.hidden) .minus {
+  view-transition-name:world-metric-score-action;
+}
+.world-metric-transition #pointsApp .home.wheel-active:not(.fat-active) #spinWheelActionBtn {
+  view-transition-name:world-metric-wheel-action;
+}
+.world-metric-transition #pointsApp .home.fat-active #fatRecordBtn {
+  view-transition-name:world-metric-fat-action;
+}
+.world-metric-transition #pointsApp .home.admin-mode:not(.wheel-active):not(.fat-active) .admin-controls:not(.hidden) .plus {
+  view-transition-name:world-metric-score-secondary;
+}
+.world-metric-transition #pointsApp .home.wheel-active:not(.fat-active) #adjustWheelChancesBtn {
+  view-transition-name:world-metric-wheel-secondary;
+}
+.world-metric-transition #pointsApp .home :is(#redeemRewardBtn,.score-button,.wheel-side-button,#fatRecordBtn):active {
+  transform:none;
+}
+html.world-metric-transition::view-transition { pointer-events:none; }
+html.world-metric-transition::view-transition-group(*) {
+  animation-duration:500ms;
+  animation-timing-function:cubic-bezier(.2,.72,.24,1);
+}
+html.world-metric-transition::view-transition-image-pair(*) { isolation:isolate; }
+html.world-metric-transition::view-transition-old(world-metric-score),
+html.world-metric-transition::view-transition-old(world-metric-wheel),
+html.world-metric-transition::view-transition-old(world-metric-fat),
+html.world-metric-transition::view-transition-old(world-metric-caption),
+html.world-metric-transition::view-transition-old(world-metric-fat-caption) {
+  animation:world-face-out 500ms both;
+  mix-blend-mode:normal;
+}
+html.world-metric-transition::view-transition-new(world-metric-score),
+html.world-metric-transition::view-transition-new(world-metric-wheel),
+html.world-metric-transition::view-transition-new(world-metric-fat),
+html.world-metric-transition::view-transition-new(world-metric-caption),
+html.world-metric-transition::view-transition-new(world-metric-fat-caption) {
+  animation:world-face-in 500ms both;
+  mix-blend-mode:normal;
+}
+@keyframes world-face-out {
+  from { opacity:1; transform:scale(1); }
+  42%, to { opacity:0; transform:scale(.98); }
+}
+@keyframes world-face-in {
+  0%, 44% { opacity:0; transform:scale(1.018); }
+  to { opacity:1; transform:scale(1); }
+}
+html.world-metric-transition::view-transition-old(world-metric-score-action),
+html.world-metric-transition::view-transition-old(world-metric-wheel-action),
+html.world-metric-transition::view-transition-old(world-metric-fat-action) {
+  animation:world-action-out 500ms both;
+}
+html.world-metric-transition::view-transition-new(world-metric-score-action),
+html.world-metric-transition::view-transition-new(world-metric-wheel-action),
+html.world-metric-transition::view-transition-new(world-metric-fat-action) {
+  animation:world-action-in 500ms both;
+}
+html.world-metric-transition::view-transition-old(world-metric-score-secondary),
+html.world-metric-transition::view-transition-old(world-metric-wheel-secondary) {
+  animation:world-action-fold 500ms both;
+}
+html.world-metric-transition::view-transition-new(world-metric-score-secondary),
+html.world-metric-transition::view-transition-new(world-metric-wheel-secondary) {
+  animation:world-action-unfold 500ms both;
+}
+@keyframes world-action-out {
+  from { opacity:1; transform:scale(.999); }
+  42%, to { opacity:0; transform:scale(.97); }
+}
+@keyframes world-action-in {
+  0%, 44% { opacity:0; transform:scale(.97); }
+  to { opacity:1; transform:scale(1); }
+}
+@keyframes world-action-fold {
+  0% { opacity:1; transform:translateX(0) scaleX(1); }
+  42%, 100% { opacity:0; transform:translateX(-9px) scaleX(.94); }
+}
+@keyframes world-action-unfold {
+  0%, 44% { opacity:0; transform:translateX(-9px) scaleX(.94); }
+  100% { opacity:1; transform:translateX(0) scaleX(1); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #pointsApp #metricSwitch .metric-switch-thumb,
+  #pointsApp #metricSwitch .metric-option { transition:none!important; }
+}
+
 /* Explicit close controls only on the audited sheets. */
 #pointsApp :is(#settingsSheet,#redeemLayer,#overview) .surface-close { position:absolute; top:12px; right:16px; z-index:15; min-width:44px; min-height:44px; padding:8px; border:0; border-radius:12px; background:transparent; color:var(--ui-accent,#806b52); font-size:13px; font-weight:600; }
 #pointsApp #overview:has(#fatOverviewCloseBtn:not([hidden])) .surface-close { display:none; }
 #pointsApp :is(#settingsSheet,#redeemLayer,#overview) .surface-close:focus-visible { outline:2px solid var(--ui-accent); }
-
-/* Household presentation is scoped to its page and dialogs. */
-#pointsApp #kitchenLayer { --ink:#302f2c; --secondary:#706d67; --tertiary:#88847d; --ui-line:rgba(66,57,44,.10); --ui-ease:cubic-bezier(.22,.8,.24,1); --ui-shadow:0 20px 60px rgba(42,35,25,.10); }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .ui-panel { --ui-glass:#fcfbf8; --ui-glass-end:#f8f6f1; --ui-surface:#fcfbf8; --ui-surface-end:#f8f6f1; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .ui-panel:not(.alert) { border-radius:30px 30px 0 0!important; transition:transform .28s var(--ui-ease)!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.settings-sheet-header,.unified-sheet-header) { background:#fcfbf8!important; border-bottom-color:var(--ui-line)!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.sheet-title,.alert-title) { font-size:18px!important; font-weight:650!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .alert-message { font-size:14px!important; line-height:1.7!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .alert-content { padding:24px 22px!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-group { border-radius:18px!important; background:#fff!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-row { min-height:54px; font-size:14px!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-value { font-size:12px; color:var(--secondary); }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-label { margin-top:22px; margin-bottom:9px; font-size:12px!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.shop-product-card,.shop-inventory-row,.admin-inventory-row,.fat-reward-card) { border-radius:18px!important; box-shadow:none!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.shop-inventory-action,.fat-reward-button) { min-height:44px; font-size:13px; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.shop-inventory-copy small,.shop-section-head small,.fat-reward-caption) { font-size:12px; line-height:1.6; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-product-card { background:#fff; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-tabs { padding:4px; border-radius:14px; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-tab { min-height:36px; font-size:13px; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-featured-label { letter-spacing:0; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-featured-copy h3 { font-size:23px; }
-
-@media (prefers-reduced-motion:reduce) {
- #pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .ui-panel:not(.alert) { transition:none!important; }
-}
 
 /* App controls have one appearance across pages and metric themes. */
 #pointsApp .modal-layer[data-ui-theme="shared"] {
@@ -408,49 +474,81 @@ body:has(#pointsApp) .cute-doodle { opacity:.28; }
   --ui-shadow:0 18px 48px rgba(34,32,47,.10),inset 0 1px 0 rgba(255,255,255,.65);
   --ui-ease:cubic-bezier(.18,.84,.24,1);
 }
-#pointsApp :is(.home,.family-page) :is(.topbar,.kitchen-header) {
+#pointsApp .home .topbar {
   min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:#303039;
 }
-#pointsApp :is(.home,.family-page) .app-brand { display:flex; align-items:center; gap:10px; min-width:0; }
-#pointsApp :is(.home,.family-page) .app-brand-copy { min-width:0; }
-#pointsApp :is(.home,.family-page) .app-brand-title {
+#pointsApp .home .app-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+#pointsApp .home .app-brand-copy { min-width:0; }
+#pointsApp .home .app-brand-title {
   margin:0; color:#303039; font-size:16px; font-weight:650; line-height:1.4; letter-spacing:-.02em;
 }
-#pointsApp :is(.home,.family-page) .app-brand-caption {
+#pointsApp .home .app-brand-caption {
   margin:2px 0 0; color:#73717b; font-size:10px; line-height:1.5; white-space:nowrap;
 }
-#pointsApp :is(.topbar,.kitchen-header) .icon-button {
+#pointsApp .topbar .icon-button {
   display:flex; align-items:center; justify-content:center; width:44px; height:44px;
   padding:0; flex:0 0 auto; border:0; border-radius:14px;
   color:#73717b; background:rgba(255,255,255,.65); box-shadow:none;
   -webkit-backdrop-filter:none; backdrop-filter:none;
 }
-#pointsApp :is(.topbar,.kitchen-header) .icon-button svg { width:21px; height:21px; stroke-width:1.65; }
-#pointsApp > #kitchenPage.family-page { background:transparent; padding:calc(var(--safe-top) + 16px) 24px 14px; }
-#pointsApp .family-page .kitchen-header { max-width:392px; margin:0 auto 10px; }
+#pointsApp .topbar .icon-button svg { width:21px; height:21px; stroke-width:1.65; }
+#pointsApp > .home { min-height:0; padding-bottom:calc(var(--safe-bottom) + 14px); }
+#pointsApp > .home .hero { min-height:0; max-height:100%; }
 #pointsApp > .home:has(> #metricSwitch) { grid-template-rows:auto 40px minmax(0,1fr) auto; row-gap:10px; }
 #pointsApp .home > #metricSwitch { margin:0; }
-#pointsApp > .app-nav {
-  background:rgba(248,248,250,.96); border-top:1px solid rgba(52,48,65,.07);
-  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
-}
-#pointsApp > .app-nav button { color:#92909a; gap:4px; font-size:11px; }
-#pointsApp > .app-nav button[aria-current="page"] { color:#806579; font-weight:650; }
-#pointsApp > .app-nav button svg { width:23px; height:23px; stroke-width:1.7; }
-#pointsApp > :is(.home,.family-page).page-entering { animation:points-page-enter .18s ease-out; }
+#pointsApp > .home.page-entering { animation:points-page-enter .18s ease-out; }
 @keyframes points-page-enter { from { opacity:.55; } to { opacity:1; } }
 @media(max-width:350px) {
-  #pointsApp > #kitchenPage.family-page { padding-left:20px; padding-right:20px; }
-  #pointsApp :is(.home,.family-page) .app-brand-title { font-size:14px; }
-  #pointsApp :is(.home,.family-page) .app-brand-caption { font-size:9px; }
+  #pointsApp .home .app-brand-title { font-size:14px; }
+  #pointsApp .home .app-brand-caption { font-size:9px; }
 }
 @media(max-height:700px) {
-  #pointsApp > #kitchenPage.family-page { padding-top:calc(var(--safe-top) + 8px); }
-  #pointsApp :is(.home,.family-page) :is(.topbar,.kitchen-header) { min-height:44px; }
+  #pointsApp .home .topbar { min-height:44px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  #pointsApp > :is(.home,.family-page).page-entering { animation:none; }
+  #pointsApp > .home.page-entering { animation:none; }
 }
-@media(prefers-reduced-transparency:reduce) {
-  #pointsApp > .app-nav { background:#f8f8fa; -webkit-backdrop-filter:none; backdrop-filter:none; }
+@media(max-height:700px) {
+  #pointsApp > .home .score-lens-wrap { width:clamp(110px,calc(100dvh - 420px - var(--safe-top) - var(--safe-bottom)),220px); }
+  #pointsApp > .home .score { font-size:clamp(52px,17vw,72px); }
+  #pointsApp > .home .reward-message { height:52px; min-height:52px; }
+  #pointsApp > .home .metric-switch { margin-bottom:8px; }
+  #pointsApp > .home .metric-action-slot { margin-top:10px; }
 }
+#pointsApp .overview-button { position:relative; touch-action:pan-y; overflow:hidden; transition:background .18s ease; }
+#pointsApp .home .overview-button:active { transform:none!important; }
+#pointsApp .overview-button > span:first-child { flex-shrink:0; transform:none; }
+.overview-swipe-hint { transform:translateX(var(--swipe-x,0px)); transition:transform .16s ease; margin-left:auto; margin-right:12px; font-size:10px; font-weight:450; color:#aaa4ae; }
+#pointsApp .overview-button.swipe-dragging .overview-swipe-hint { transition:none; }
+#pointsApp .overview-button.swipe-ready { background:var(--ui-wash)!important; }
+#pointsApp .overview-button.swipe-ready .overview-swipe-hint { color:var(--ui-accent); }
+@media(prefers-reduced-motion:reduce){#pointsApp .overview-swipe-hint{transition:none}}
+html.ios-pwa,html.ios-pwa body,html.ios-pwa #pointsApp{height:100vh;min-height:100vh;overflow:hidden}
+
+/* World-only additions use the existing alert and inventory controls. */
+#pointsApp :is(#starPieces,#wheelEnvelope,#playRecover)[hidden]{display:none!important}
+#pointsApp #wheelProbabilityLayer .alert-content{overflow:auto;min-height:0}
+#costForecast,#monthStats{font-size:11px;line-height:1.5;color:var(--secondary);margin:8px auto}
+#costForecast{display:flex;justify-content:space-around;gap:6px}
+#costForecast div,#monthStats{display:grid;gap:2px}
+#costForecast strong{color:var(--ui-accent);font-size:18px}
+#monthStats:empty{display:none}
+#pointsApp .play-steps{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ui-accent)}
+#pointsApp .play-steps button{border:0;border-radius:11px;width:32px;height:32px;background:var(--ui-wash);color:inherit;font-size:18px}
+#pointsApp .play-steps b{min-width:16px;text-align:center}
+#pointsApp .play-steps button:disabled,#pointsApp .wheel-tool-choice:disabled{opacity:.5}
+#pointsApp .letter-field{display:block;margin:14px 0 8px;font-size:12px;font-weight:600}
+#pointsApp #playLetter{resize:none;width:100%;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--ui-line);padding:10px;font:inherit;font-size:14px;color:var(--ink)}
+#pointsApp #sendLetter{margin-top:8px;width:100%}
+#pointsApp .play-letter{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--secondary)}
+#pointsApp .play-note,#pointsApp .odds-info{font-size:11px;color:var(--secondary);margin-top:6px;line-height:1.5}
+#pointsApp .odds-info summary{cursor:pointer;line-height:32px}
+#pointsApp .odds-info span{display:inline-block;padding:4px 6px;background:var(--ui-wash);border-radius:10px;margin:3px}
+#pointsApp .envelopes,#pointsApp #starPieces{display:flex;gap:10px;justify-content:center;margin:10px 0}
+#pointsApp .envelopes button,#pointsApp #starPieces button{border:1px solid var(--ui-line);border-radius:15px;background:var(--ui-wash);color:var(--ui-accent);min-height:50px;min-width:50px;font-size:13px}
+#pointsApp .envelopes button{display:grid;place-items:center;flex:1;padding:6px}
+#pointsApp :is(.envelopes,#starPieces) svg{height:28px;width:28px}
+#pointsApp .envelopes button[aria-pressed=true],#pointsApp #starPieces .lit{background:var(--ui-accent);color:white}
+#pointsApp #wheelEnvelope{position:fixed;inset:0;z-index:200;display:grid;align-content:center;justify-items:center;gap:12px;background:var(--ui-glass);font-size:20px;color:var(--ui-accent)}
+#pointsApp #wheelEnvelope svg{width:96px;height:96px}
+@media(prefers-reduced-motion:no-preference){#pointsApp .coin-flip{animation:coin-reveal 1.5s ease}}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createFamilyDatabase,demoToken} from './family-db.mjs';
 let oldPending,oldComplete,balanceBefore,logsBefore;
 const {db,rpc,reapply}=await createFamilyDatabase({beforeMigration:async base=>{
@@ -36,6 +37,11 @@ try{
  check(Object.keys(snapshot.items[0]).sort(),['name','request_note','slug']);
  const retry=crypto.randomUUID();
  await db.query("INSERT INTO points_family_operations(operation_id,actor,kind,arguments,task_id,result) VALUES($1,'guest','create','{}',$2,$3::jsonb)",[retry,rows[0].id,JSON.stringify({id:String(rows[0].id),items:dirty})]);
+ // The recipe cleanup belongs to its historical upgrade, not the current wheel increment.
+ const retired=execFileSync('git',['show','31a281c:points/schema-increment.sql'],{encoding:'utf8'});
+ const cleanup=retired.match(/^UPDATE public\.points_family_tasks t SET items=[\s\S]*?WHERE jsonb_typeof\(o\.result->'items'\)='array';/m);
+ assert.ok(cleanup,'recipe removal statements are available from Git');
+ await db.exec(cleanup[0]);
  await reapply();
  check(Object.keys((await db.query('SELECT items FROM points_family_tasks WHERE id=$1',[rows[0].id])).rows[0].items[0]).sort(),['name','request_note','slug']);
  check(Object.keys((await db.query('SELECT result FROM points_family_operations WHERE operation_id=$1',[retry])).rows[0].result.items[0]).sort(),['name','request_note','slug']);

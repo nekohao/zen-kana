@@ -4,7 +4,7 @@
 .points-update-dot[hidden]{display:none!important}
 .points-update-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:0}
 .points-update-icon>.points-update-dot{top:-1px;right:-2px;width:6px!important;height:6px!important;box-shadow:0 0 0 1.5px #f8f7f9}
-.metric-option>.points-update-target,.shop-tab>.points-update-target,.kitchen-tabs button>.points-update-target{display:inline-block;line-height:1.4}
+.metric-option>.points-update-target,.shop-tab>.points-update-target{display:inline-block;line-height:1.4}
 .points-dot-anchor.points-update-target>.points-update-dot{top:10px;right:10px}
 .settings-row.points-update-target>.points-update-dot{top:50%;right:34px;transform:translateY(-50%)}
 .points-module-updates{margin:0 0 18px;padding:12px 14px;border:1px solid var(--hairline,#ece6ed);border-radius:16px;background:rgba(255,255,255,.55)}

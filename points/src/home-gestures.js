@@ -10,7 +10,7 @@
     card.querySelector('svg')?.before(card.querySelector('.overview-swipe-hint'));
     card.setAttribute('aria-description','点击查看总览；在此处左右滑动可切换分数、大转盘和减脂。');
     function blocked() {
-      return app.dataset.page==='kitchen' || app.inert || state.overviewMode!=='closed'
+      return app.inert || state.overviewMode!=='closed'
         || state.wheelSpinning || state.wheelRequestInFlight
         || !!document.querySelector('.modal-layer.open');
     }

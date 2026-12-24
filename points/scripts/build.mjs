@@ -8,9 +8,9 @@ import {execFileSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const modules=[['runtime','app-runtime.js',true],['sdk','vendor/supabase-2.117.2.js',true],
  ['gestures','home-gestures.js'],
- ['family','family.js'],['fat','fat-loss.js'],['access','device-access.js',true],
+ ['fat','fat-loss.js'],['access','device-access.js',true],
  ['push','web-push.js'],['notifications','notifications.js'],['app','app.js',true],['theme','ui-theme.js']];
-const styles=['fat-loss.css','ui-theme.css','kitchen.css','web-push.css','device-access.css','notifications.css','kitchen-refined.css','family.css'];
+const styles=['fat-loss.css','ui-theme.css','web-push.css','device-access.css','notifications.css'];
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const zonedTimestamp=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 function releaseTime(timestamp){

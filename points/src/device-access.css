@@ -1,5 +1,5 @@
-.points-access-locked > .home,.points-access-locked > #kitchenPage,.points-access-locked > .app-nav { display:none!important; }
-.points-access-restoring > .home,.points-access-restoring > #kitchenPage,.points-access-restoring > .app-nav { visibility:hidden!important; }
+.points-access-locked > .home { display:none!important; }
+.points-access-restoring > .home { visibility:hidden!important; }
 .points-access-restoring:after { content:'正在打开小世界…'; position:fixed; inset:0; display:grid; place-items:center; background:linear-gradient(155deg,#fbfaf7,#f2eee7); color:#92858e; font:13px system-ui; z-index:18000; }
 #pointsAccessGate { position:fixed; inset:0; z-index:18000; display:grid; place-items:center; padding:24px; overflow:auto; background:linear-gradient(155deg,#fbfaf7,#f2eee7); }
 #pointsAccessGate[hidden] { display:none!important; }

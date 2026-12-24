@@ -8,8 +8,8 @@
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" name="viewport"/>
 <meta content="#f4f5f9" id="themeColorMeta" name="theme-color"/>
 <meta content="light" name="color-scheme"/>
-<meta content="20261114.6" name="points-build"/>
-<meta content="2026/11/14 14:55" name="points-updated-at"/>
+<meta content="20261224.2" name="points-build"/>
+<meta content="2026/12/24 21:59" name="points-updated-at"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="宝宝和哥哥的小世界" name="apple-mobile-web-app-title"/>
@@ -21,13 +21,10 @@
 <link rel="stylesheet" href="assets/base-0.ad60b5967ee477c8cdb343a6f24c31d523424b80e481dd3668ff189b22dd5c32.css" integrity="sha256-rWC1ln7kd8jNs0Om8kwx1SNCS4Dkgd02aP8YmyLdXDI="/>
 <!-- Additive fat-loss module assets. -->
 <link rel="stylesheet" href="assets/fat-loss.bd8d147828c261cdc3e4f98f73ffa06bdb6ee2f3fe337a0b4f1b658e424ce332.css" integrity="sha256-vY0UeCjCYc3D5PmPc/+ga9tu4vP+M3oLTxtljkJM4zI="/>
-<link rel="stylesheet" href="assets/ui-theme.9d2ce4a220ea9ffc86bee4fac7ceb14345afe523ff6830bc543492883c8c044c.css" integrity="sha256-nSzkoiDqn/yGvuT6x86xQ0Wv5SP/aDC8VDSSiDyMBEw="/>
-<link rel="stylesheet" href="assets/kitchen.eab0628b6cf54140865e4731398a4049cd61c82349af2fa5aaccc8390df60769.css" integrity="sha256-6rBii2z1QUCGXkcxOYpASc1hyCNJry+lqszIOQ32B2k="/>
+<link rel="stylesheet" href="assets/ui-theme.8c1459420a09be40646e79362b8dd625188b868c9344668590ebf42ece16cb99.css" integrity="sha256-jBRZQgoJvkBkbnk2K43WJRiLhoyTRGaFkOv0Ls4Wy5k="/>
 <link rel="stylesheet" href="assets/web-push.1f1701da9d0da20484c15dd65acfb70ead5f8e4e2703fd0cba427badcdcfaa37.css" integrity="sha256-HxcB2p0NogSEwV3WWs+3Dq1fjk4nA/0MukJ7rc3Pqjc="/>
-<link rel="stylesheet" href="assets/device-access.2f06de69f7f1324288b88ce16963b2751400d234b0821b8c689ec7245bba71f3.css" integrity="sha256-LwbeaffxMkKIuIzhaWOydRQA0jSwghuMaJ7HJFu6cfM="/>
-<link rel="stylesheet" href="assets/notifications.436560be1014bff8c04a73a772358ba9ca62e373e6d87226b71a8ff397d1b666.css" integrity="sha256-Q2VgvhAUv/jASnOncjWLqcpi43Pm2HImtxqP85fRtmY="/>
-<link rel="stylesheet" href="assets/kitchen-refined.ce3fdd7753249d750d4ee758dbc6645904534191fc4d0233b8c70252d919d6b5.css" integrity="sha256-zj/dd1MknXUNTudY28ZkWQRTQZH8TQIzuMcCUtkZ1rU="/>
-<link rel="stylesheet" href="assets/family.d1410d5af668472cbb3044e5613fd4c6008edb23fe9b388c7cfe038f54bbf54b.css" integrity="sha256-0UENWvZoRyy7METlYT/UxgCO2yP+mziMfP4Dj1S79Us="/>
+<link rel="stylesheet" href="assets/device-access.39d26bb7a5f238e62ec29b50d2d0c8ecbdbbb4c3832fc8bdce3f49e6f98d8518.css" integrity="sha256-OdJrt6XyOOYuwptQ0tDI7L27tMODL8i9zj9J5vmNhRg="/>
+<link rel="stylesheet" href="assets/notifications.e421ddbfe0266d85dfde18386d6d4026eb5246ae5ff265025154b24866d43e42.css" integrity="sha256-5CHdv+AmbYXf3hg4bW1AJutSRq5f8mUCUVSySGbUPkI="/>
 <script>if(navigator.standalone===true && /iPhone|iPad|iPod/.test(navigator.userAgent))document.documentElement.classList.add("ios-pwa");</script>
 </head>
 <body>
@@ -111,17 +108,7 @@
 <span class="wheel-item-notice-copy"><strong id="wheelItemNoticeTitle">我的道具</strong><small id="wheelItemNoticeMeta">点击查看背包</small></span>
 <span aria-hidden="true" class="wheel-item-notice-chevron">›</span>
 </button>
-<div class="wheel-challenge-progress" hidden="" id="wheelChallengeProgress">
-<div class="wheel-challenge-progress-head">
-<span aria-hidden="true" class="wheel-challenge-progress-icon">✦</span>
-<span><strong>三连挑战进行中</strong><small id="wheelChallengeProgressText">已完成 0 / 3 抽</small></span>
-<b id="wheelChallengeHitText">0 / 2</b>
-</div>
-<div aria-hidden="true" class="wheel-challenge-track">
-<i data-challenge-dot="1"></i><span></span><i data-challenge-dot="2"></i><span></span><i data-challenge-dot="3"></i>
-</div>
-<div class="wheel-challenge-foot" id="wheelChallengeFoot">3 抽中至少 2 次达到 ¥50 · 成功额外 +¥20</div>
-</div>
+<div id="wheelEnvelope" hidden></div>
 <div aria-hidden="true" class="wheel-actions" id="wheelActions">
 <button class="wheel-side-button wheel-side-spin pressable" id="spinWheelActionBtn" type="button">
 <span aria-hidden="true" class="wheel-side-icon">🎠</span>
@@ -312,7 +299,7 @@
 <div class="settings-group">
 <button class="settings-row pressable" id="openVersionInfoBtn" type="button">
 <span>版本信息</span>
-<span class="settings-value">20261114.6</span>
+<span class="settings-value">20261224.2</span>
 <span class="chevron">›</span>
 </button>
 </div>
@@ -327,8 +314,8 @@
 </header>
 <div class="unified-sheet-body">
 <div class="settings-group">
-<div class="settings-row static"><span>当前版本</span><span class="settings-value" id="pointsCurrentVersion">20261114.6</span></div>
-<div class="settings-row static"><span>更新时间</span><span class="settings-value" id="pointsUpdatedAt">2026/11/14 14:55</span></div>
+<div class="settings-row static"><span>当前版本</span><span class="settings-value" id="pointsCurrentVersion">20261224.2</span></div>
+<div class="settings-row static"><span>更新时间</span><span class="settings-value" id="pointsUpdatedAt">2026/12/24 21:59</span></div>
 <div class="settings-row static"><span>更新状态</span><span class="settings-value" id="pointsUpdateStatus">尚未检查</span></div>
 <button class="settings-row pressable" id="pointsCheckUpdateBtn" type="button"><span>检查更新</span><span class="chevron">›</span></button>
 <div class="settings-row static">
@@ -361,9 +348,9 @@
 <div class="unified-sheet-body">
 <div class="sheet-subtitle" style="text-align:center">保持功能克制，只记录真正影响体验的更新。</div>
 <div class="release-block">
-<div class="release-head"><strong>20261114.6</strong><span>当前版本</span></div>
-<div class="release-date">2026/11/14 14:55</div>
-<ul class="release-list"><li>小家庭底部主按钮支持左右滑动切换日期，点击仍可发起或登记家事。</li><li>日期栏中间显示选中的日期，点击可回到今天。</li><li>滑动取消、上下拖动与短距离拖动不会误切日期或打开发起窗口。</li></ul>
+<div class="release-head"><strong>20261224.2</strong><span>当前版本</span></div>
+<div class="release-date">2026/12/24 21:59</div>
+<ul class="release-list"><li>大转盘可直接开始，也可选择心跳时刻、命运双签和星光寻宝。</li><li>每周可领一张玩法卡，开奖时还有机会收到哥哥的信。</li><li>概率设置新增奖金预估与本月统计。</li><li>积分可兑换转盘机会，中奖后可申请提现。</li></ul>
 </div>
 <div class="release-block previous">
 <div class="release-head"><strong>20261009.7</strong><span>上一版本</span></div>
@@ -617,6 +604,7 @@
 <div aria-hidden="true" class="change-icon">🎛️</div>
 <div class="alert-title" id="wheelProbabilityTitle">大转盘概率设置</div>
 <div class="alert-message">拖动分界线调整 · 自动吸附整数 · 总和始终保持 100%</div>
+<div id="costForecast" aria-live="polite"></div>
 <div class="wheel-probability-studio">
 <div aria-label="100% 概率分配条" class="wheel-probability-bar-shell">
 <div class="wheel-probability-bar" id="wheelProbabilityBar"></div>
@@ -648,7 +636,8 @@
 <input data-wheel-prob="100" max="100" min="0" step="1" type="number"/>
 </div>
 <div class="wheel-probability-total" id="wheelProbabilityTotal">总概率 100% ✓</div>
-<div class="wheel-probability-default-note">默认：10 / 30 / 30 / 12 / 10 / 5 / 3</div>
+<div class="wheel-probability-default-note">默认：15 / 35 / 30 / 9 / 6 / 3 / 2</div>
+<div id="monthStats"></div>
 </div>
 <div class="alert-actions vertical">
 <button class="alert-button primary-action pressable" id="saveWheelProbabilityBtn" type="button">保存并生效</button>
@@ -735,7 +724,7 @@
 <div><span>我的积分</span><small id="shopBalanceHint">每一分都可以慢慢攒 ♡</small></div>
 <strong><span id="shopBalanceValue">0</span><em>✦</em></strong>
 </section>
-<div class="shop-db-note" hidden="" id="shopDbNote">新道具数据库尚未启用；原有两种 10 分兑换仍可正常使用。</div>
+<div class="shop-db-note" hidden="" id="shopDbNote">正在同步商城，暂时无法兑换。</div>
 <div aria-label="商城页面" class="shop-tabs" id="shopTabs" role="tablist">
 <button aria-selected="true" class="shop-tab active pressable" data-shop-view="products" role="tab" type="button">商品</button>
 <button aria-selected="false" class="shop-tab pressable" data-shop-view="inventory" role="tab" type="button">我的道具 <span class="shop-tab-badge" hidden="" id="shopInventoryBadge">0</span></button>
@@ -747,7 +736,7 @@
 <div class="shop-grid" id="shopGrid"></div>
 </div>
 <div hidden="" id="shopInventoryPanel">
-<div class="shop-section-head inventory-head"><div><strong>我的道具</strong><small>这里只查看库存 · 点击转盘开始时再选择是否使用</small></div></div>
+<div class="shop-section-head inventory-head"><div><strong>我的道具</strong><small>从转盘的「选择玩法」进入，每次可用一张</small></div></div>
 <div class="shop-active-buff" hidden="" id="shopActiveBuff"></div>
 <div class="shop-inventory-list" id="shopInventoryList"></div>
 <div class="shop-empty" hidden="" id="shopInventoryEmpty"><span aria-hidden="true">✦</span><strong>目前还没有道具</strong><small>兑换后的道具会保存在这里，开始抽奖时再选择使用 ♡</small></div>
@@ -776,24 +765,11 @@
 <div class="alert-content">
 <div class="shop-detail-cover shop-theme-mystery"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45" viewbox="0 0 64 64"><path d="M14 25h36v27H14z"></path><path d="M11.5 18h41v10h-41z"></path><path d="M32 18v34" opacity=".38"></path><path d="M20 18c-3.8-4.7-.7-9 3.2-8.4 4.5.7 8.8 8.4 8.8 8.4S35.9 9.7 40.5 9.6c4.4-.1 6.2 5.4 2.2 8.4"></path></svg></div>
 <div class="alert-title" id="shopWeeklyGiftTitle">领取本周免费幸运盲盒？</div>
-<div class="alert-message">每周可以免费领取 1 个免费幸运盲盒。确认后会立刻使用免费奖励池开奖，抽中的奖励会自动进入「我的道具」♡</div>
+<div class="alert-message">随机获得一张玩法卡，下周一可再次领取。</div>
 </div>
 <div class="alert-actions vertical">
 <button class="alert-button primary-action pressable" id="shopWeeklyGiftConfirmBtn" type="button">免费领取并打开 ✦</button>
 <button class="alert-button pressable" id="shopWeeklyGiftCancelBtn" type="button">下次再领</button>
-</div>
-</div>
-</div>
-<div aria-hidden="true" class="modal-layer alert-layer" data-theme="score" id="shopMysteryOpenLayer">
-<div aria-labelledby="shopMysteryOpenTitle" aria-modal="true" class="alert shop-item-alert" role="alertdialog">
-<div class="alert-content">
-<div class="shop-detail-cover shop-theme-mystery" id="shopMysteryOpenCover"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45" viewbox="0 0 64 64"><path d="M14 25h36v27H14z"></path><path d="M11.5 18h41v10h-41z"></path><path d="M32 18v34" opacity=".38"></path><path d="M20 18c-3.8-4.7-.7-9 3.2-8.4 4.5.7 8.8 8.4 8.8 8.4S35.9 9.7 40.5 9.6c4.4-.1 6.2 5.4 2.2 8.4"></path></svg></div>
-<div class="alert-title" id="shopMysteryOpenTitle">打开幸运盲盒？</div>
-<div class="alert-message" id="shopMysteryOpenMessage">会从背包消耗 1 个幸运盲盒，并立即揭晓奖励。</div>
-</div>
-<div class="alert-actions vertical">
-<button class="alert-button primary-action pressable" id="shopMysteryOpenConfirmBtn" type="button">打开盲盒 ✦</button>
-<button class="alert-button pressable" id="shopMysteryOpenCancelBtn" type="button">先留着</button>
 </div>
 </div>
 </div>
@@ -802,43 +778,13 @@
 <div class="alert-content">
 <div class="change-icon">🎒</div>
 <div class="alert-title" id="adminInventoryTitle">游客道具背包</div>
-<div class="alert-message">查看、发放或回收游客拥有的道具。已激活的药水/挑战不会被这里的库存调整中断。</div>
+<div class="alert-message">每次发放或收回一张卡，调整立即生效。</div>
 <div class="admin-inventory-list" id="adminInventoryList"></div>
+<label class="letter-field" for="playLetter">心有灵犀 · 每周一封</label>
+<textarea id="playLetter" maxlength="160" placeholder="下一次正式开奖后，宝宝会看到你的留言…" rows="3"></textarea>
+<button id="sendLetter" class="sheet-button pressable">封好这封信</button>
 </div>
 <div class="alert-actions vertical"><button class="alert-button pressable" id="adminInventoryCloseBtn" type="button">完成</button></div>
-</div>
-</div>
-<div aria-hidden="true" class="modal-layer alert-layer" data-theme="score" id="adminInventoryAdjustLayer">
-<div aria-labelledby="adminInventoryAdjustTitle" aria-modal="true" class="alert admin-inventory-adjust-alert" role="alertdialog">
-<div class="alert-content">
-<div class="shop-inventory-icon" id="adminInventoryAdjustIcon"></div>
-<div class="alert-title" id="adminInventoryAdjustTitle">管理道具</div>
-<div class="alert-message" id="adminInventoryAdjustMessage"></div>
-<div class="admin-inventory-stepper">
-<button class="pressable" id="adminInventoryMinusBtn" type="button">−</button>
-<strong id="adminInventoryAdjustValue">0</strong>
-<button class="pressable" id="adminInventoryPlusBtn" type="button">+</button>
-</div>
-</div>
-<div class="alert-actions vertical">
-<button class="alert-button primary-action pressable" id="adminInventoryAdjustConfirmBtn" type="button">保存</button>
-<button class="alert-button pressable" id="adminInventoryAdjustCancelBtn" type="button">取消</button>
-</div>
-</div>
-</div>
-<div aria-hidden="true" class="modal-layer alert-layer" data-theme="score" id="adminGrantNoticeLayer">
-<div aria-labelledby="adminGrantNoticeTitle" aria-modal="true" class="alert admin-grant-notice-alert" role="alertdialog">
-<div class="alert-content">
-<div class="change-icon">🎁</div>
-<div class="alert-title" id="adminGrantNoticeTitle">哥哥送来了小礼物 ♡</div>
-<div class="alert-message">管理员给你发放了：</div>
-<div class="admin-grant-notice-list" id="adminGrantNoticeList"></div>
-<div class="alert-message admin-grant-foot">已经放进「我的道具」啦 ✦</div>
-</div>
-<div class="alert-actions vertical">
-<button class="alert-button primary-action pressable" id="adminGrantNoticeOpenBagBtn" type="button">去看看我的道具</button>
-<button class="alert-button pressable" id="adminGrantNoticeDoneBtn" type="button">收下啦 ♡</button>
-</div>
 </div>
 </div>
 <div aria-hidden="true" class="modal-layer alert-layer" data-theme="score" id="shopRevealLayer">
@@ -856,27 +802,12 @@
 <div aria-labelledby="wheelToolTitle" aria-modal="true" class="alert wheel-tool-alert" role="alertdialog">
 <div class="alert-content">
 <div aria-hidden="true" class="wheel-tool-orb"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" viewbox="0 0 32 32"><path d="M7.5 11.5h17l1.5 14h-20l1.5-14Z"></path><path d="M11 12V9.2a5 5 0 0 1 10 0V12"></path><path d="m16 16 1.2 2.5 2.8.4-2 1.9.5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-1.9 2.8-.4L16 16Z"></path></svg></div>
-<div class="alert-title" id="wheelToolTitle">这次要带上幸运道具吗？</div>
-<div class="alert-message" id="wheelToolMessage">已兑换的道具会在这里选择，本次不选也可以直接开始。</div>
-<div class="wheel-tool-active-strip" hidden="" id="wheelToolActiveBuff"></div>
+<div class="alert-title" id="wheelToolTitle">选择玩法</div>
+<div class="alert-message" id="wheelToolMessage"></div>
 <div class="wheel-tool-list" id="wheelToolList"></div>
-<div class="wheel-wish-selector" hidden="" id="wheelWishSelector">
-<div class="wheel-wish-selector-head"><strong>许下这一次的愿望 ✦</strong><small>正好命中时，额外奖励该金额的 50%</small></div>
-<div class="wheel-wish-grid" id="wheelWishGrid">
-<button class="wheel-wish-chip pressable" data-wheel-wish="10" type="button">¥10</button>
-<button class="wheel-wish-chip pressable" data-wheel-wish="20" type="button">¥20</button>
-<button class="wheel-wish-chip pressable" data-wheel-wish="30" type="button">¥30</button>
-<button class="wheel-wish-chip pressable" data-wheel-wish="50" type="button">¥50</button>
-<button class="wheel-wish-chip pressable" data-wheel-wish="60" type="button">¥60</button>
-<button class="wheel-wish-chip pressable" data-wheel-wish="80" type="button">¥80</button>
-<button class="wheel-wish-chip pressable" data-wheel-wish="100" type="button">¥100</button>
-</div>
-</div>
-<div class="wheel-tool-warning-card" hidden="" id="wheelToolWarning"></div>
 </div>
 <div class="alert-actions vertical">
 <button class="alert-button primary-action pressable" id="wheelToolConfirmBtn" type="button">使用并开始</button>
-<button class="alert-button pressable" id="wheelToolBareBtn" type="button">不用道具，直接抽</button>
 <button class="alert-button pressable" id="wheelToolCancelBtn" type="button">取消</button>
 </div>
 </div>
@@ -924,13 +855,13 @@
 <div aria-labelledby="wheelDecisionTitle" aria-modal="true" class="alert wheel-decision-alert" role="alertdialog">
 <div class="alert-content">
 <div aria-hidden="true" class="wheel-decision-orb" id="wheelDecisionIcon">✦</div>
-<div class="alert-title" id="wheelDecisionTitle">命运还没有写完</div>
-<div class="wheel-decision-current"><span>当前结果</span><strong id="wheelDecisionPrize">¥0</strong></div>
-<div class="alert-message" id="wheelDecisionMessage"></div>
+<div class="alert-title" id="wheelDecisionTitle">心跳时刻</div>
+<div class="wheel-decision-current"><span>本次原奖</span><strong id="wheelDecisionPrize">¥0</strong></div>
+<div class="alert-message" id="wheelDecisionMessage">收下原奖可保留卡片，冒险则按以下结果到账。</div>
 <div class="wheel-decision-odds" hidden="" id="wheelDecisionOdds"></div>
 </div>
 <div class="alert-actions vertical">
-<button class="alert-button primary-action pressable" id="wheelDecisionRiskBtn" type="button">再搏一次</button>
+<button class="alert-button primary-action pressable" id="wheelDecisionRiskBtn" type="button">心跳一搏</button>
 <button class="alert-button pressable" id="wheelDecisionAcceptBtn" type="button">稳稳收下</button>
 </div>
 </div>
@@ -941,12 +872,7 @@
 <div aria-hidden="true" class="wheel-result-icon" id="wheelResultIcon">🎉</div>
 <div class="alert-title" id="wheelResultTitle">转盘结果</div>
 <div class="wheel-result-prize" id="wheelResultPrize">¥0</div>
-<div class="wheel-double-result" hidden="" id="wheelDoubleResult">
-<div class="wheel-double-card" id="wheelDoubleCardA"><span>结果 A</span><strong id="wheelDoublePrizeA">¥0</strong></div>
-<div class="wheel-double-vs">&amp;</div>
-<div class="wheel-double-card" id="wheelDoubleCardB"><span>结果 B</span><strong id="wheelDoublePrizeB">¥0</strong></div>
-<div class="wheel-double-choice" id="wheelDoubleChoice">已自动选择更高奖励</div>
-</div>
+<div id="starPieces" hidden></div>
 <div class="alert-message" id="wheelResultMessage"></div>
 <div class="wheel-result-extra" hidden="" id="wheelResultExtra"></div>
 </div>
@@ -986,6 +912,7 @@
 </div>
 </div>
 </div>
+<button type="button" hidden id="playRecover">核对上次操作</button>
 <div aria-live="polite" class="toast glass" id="toast" role="status"></div>
 </main>
 
@@ -1034,16 +961,15 @@
   };
 })();
 </script>
-<script data-points-asset="runtime" src="assets/runtime.9ff3d36c86a76f26dddf2817fb4367741e4cf97d5086177d017a39b17d49bfa7.js" integrity="sha256-n/PTbIanbybd3ygX+0NndB5M+X1Qhhd9AXo5sX1Jv6c=" onerror="window.PointsStartup.fail('runtime',new Error('Asset unavailable'),true)"></script>
+<script data-points-asset="runtime" src="assets/runtime.8d419091edd71cea1886ab3b287a3a2454c8ae80ba32937cd6f744158bd0d888.js" integrity="sha256-jUGQke3XHOoYhqs7KHo6JFTIroC6MpN81vdEFYvQ2Ig=" onerror="window.PointsStartup.fail('runtime',new Error('Asset unavailable'),true)"></script>
 <script data-points-asset="sdk" src="assets/sdk.6ad64025ae473efe44c6f36e8f0f69bdb06855e856ba8ebc8fe470dba6e6ddd9.js" integrity="sha256-atZAJa5HPv5ExvNujw9pvbBoVehWuo68j+Rw26bm3dk=" onerror="window.PointsStartup.fail('sdk',new Error('Asset unavailable'),true)"></script>
-<script data-points-asset="gestures" src="assets/gestures.047b6eeb90a1a471e0d68c5e9f2ef2c270355c26b6e9c08abd5d3a636c6f12bb.js" integrity="sha256-BHtu65ChpHHg1oxeny7ywnA1XCa26cCKvV06Y2xvErs=" onerror="window.PointsStartup.fail('gestures',new Error('Asset unavailable'),false)"></script>
-<script data-points-asset="family" src="assets/family.03a05f3291f0c4c06e1fde7607db8ed072f36366dc505dd8d8ceff650afbb6a8.js" integrity="sha256-A6BfMpHwxMBuH952B9uO0HLzY2bcUF3Y2M7/ZQr7tqg=" onerror="window.PointsStartup.fail('family',new Error('Asset unavailable'),false)"></script>
+<script data-points-asset="gestures" src="assets/gestures.275c64cc0238b032968a54ab6b1cc977b9f0b49146e3d37e9b0faa1d265120ef.js" integrity="sha256-J1xkzAI4sDKWilSraxzJd7nwtJFG49N+mw+qHSZRIO8=" onerror="window.PointsStartup.fail('gestures',new Error('Asset unavailable'),false)"></script>
 <script data-points-asset="fat" src="assets/fat.a24fe838b6347acebd700783584925431f29a5dff4b1eb4585b3ff37ce01e5a7.js" integrity="sha256-ok/oOLY0es69cAeDWEklQx8ppd/0setFhbP/N84B5ac=" onerror="window.PointsStartup.fail('fat',new Error('Asset unavailable'),false)"></script>
 <script data-points-asset="access" src="assets/access.479f224e1199cf621114bcc941b72f00c8f63bf8615a08df93d914e3f780032a.js" integrity="sha256-R58iThGZz2IRFLzJQbcvAMj2O/hhWgjfk9kU4/eAAyo=" onerror="window.PointsStartup.fail('access',new Error('Asset unavailable'),true)"></script>
 <script data-points-asset="push" src="assets/push.f7c34d67adb87a7e89774741f82953483dd1f7534d830fbed0f865297305fe80.js" integrity="sha256-98NNZ624en6Jd0dB+ClTSD3R91NNgw++0PhlKXMF/oA=" onerror="window.PointsStartup.fail('push',new Error('Asset unavailable'),false)"></script>
-<script data-points-asset="notifications" src="assets/notifications.9a1ef80eecf71274cdbd74b39691433adb6cd26810cf9d3621d2067fec0a3b76.js" integrity="sha256-mh74Duz3EnTNvXSzlpFDOtts0mgQz502IdIGf+wKO3Y=" onerror="window.PointsStartup.fail('notifications',new Error('Asset unavailable'),false)"></script>
-<script data-points-asset="app" src="assets/app.f286ecc253828204b1c32aafce3c47ac8dc548b025aef44b4b045dfb64603b8a.js" integrity="sha256-8obswlOCggSxwyqvzjxHrI3FSLAlrvRLSwRd+2RgO4o=" onerror="window.PointsStartup.fail('app',new Error('Asset unavailable'),true)"></script>
-<script data-points-asset="theme" src="assets/theme.7a2eb085133dcadf3020b8aa94162937e1a78acdea17f2df9a500ac19f12a8c1.js" integrity="sha256-ei6whRM9yt8wILiqlBYpN+Gnis3qF/LfmlAKwZ8SqME=" onerror="window.PointsStartup.fail('theme',new Error('Asset unavailable'),false)"></script>
+<script data-points-asset="notifications" src="assets/notifications.49a9c3b67d54fcf9cd2d1196d75d5b52405202f2d71167bd441b238ddb93a53f.js" integrity="sha256-SanDtn1U/PnNLRGW111bUkBSAvLXEWe9RBsjjduTpT8=" onerror="window.PointsStartup.fail('notifications',new Error('Asset unavailable'),false)"></script>
+<script data-points-asset="app" src="assets/app.686c6d1a6d372dd08a7d15afec103d100aa3ebe0bab6729069b3eac1d643df94.js" integrity="sha256-aGxtGm03LdCKfRWv7BA9EAqj6+C6tnKQabPqwdZD35Q=" onerror="window.PointsStartup.fail('app',new Error('Asset unavailable'),true)"></script>
+<script data-points-asset="theme" src="assets/theme.9663b075b38b5cd56d06dd3e0f959d13f32cce6c9ceff6cdd2d6c707590451e1.js" integrity="sha256-lmOwdbOLXNVtBt0+D5WdE/Mszmyc7/bN0tbHB1kEUeE=" onerror="window.PointsStartup.fail('theme',new Error('Asset unavailable'),false)"></script>
 <script>window.PointsStartup.finish();</script>
 <script>/* Release coordinator only: no account state or business request parameters are changed. */
 (() => {

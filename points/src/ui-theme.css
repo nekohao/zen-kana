@@ -17,11 +17,6 @@
   --ui-soft:#eddbb9; --ui-surface:#fffcf5; --ui-surface-end:#f6f0e5;
   --ui-glass:rgba(255,252,245,.84); --ui-glass-end:rgba(246,240,229,.80);
 }
-#pointsApp[data-ui-theme="kitchen"], #pointsApp [data-ui-theme="kitchen"] {
-  --ui-accent:#94714f; --ui-muted:#8e8276; --ui-wash:#f5efe7;
-  --ui-soft:#e6d7c5; --ui-surface:#fdfbf8; --ui-surface-end:#f3efea;
-  --ui-glass:rgba(253,251,248,.92); --ui-glass-end:rgba(243,239,234,.88);
-}
 #pointsApp[data-ui-theme="fat"], #pointsApp [data-ui-theme="fat"] {
   --ui-accent:#567c67; --ui-muted:#75887b; --ui-wash:#edf5ef;
   --ui-soft:#cfe2d5; --ui-surface:#f9fdf9; --ui-surface-end:#eef4ef;
@@ -468,31 +463,6 @@ html.world-metric-transition::view-transition-new(world-metric-wheel-secondary) 
 #pointsApp #overview:has(#fatOverviewCloseBtn:not([hidden])) .surface-close { display:none; }
 #pointsApp :is(#settingsSheet,#redeemLayer,#overview) .surface-close:focus-visible { outline:2px solid var(--ui-accent); }
 
-/* Household presentation is scoped to its page and dialogs. */
-#pointsApp #kitchenLayer { --ink:#302f2c; --secondary:#706d67; --tertiary:#88847d; --ui-line:rgba(66,57,44,.10); --ui-ease:cubic-bezier(.22,.8,.24,1); --ui-shadow:0 20px 60px rgba(42,35,25,.10); }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .ui-panel { --ui-glass:#fcfbf8; --ui-glass-end:#f8f6f1; --ui-surface:#fcfbf8; --ui-surface-end:#f8f6f1; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .ui-panel:not(.alert) { border-radius:30px 30px 0 0!important; transition:transform .28s var(--ui-ease)!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.settings-sheet-header,.unified-sheet-header) { background:#fcfbf8!important; border-bottom-color:var(--ui-line)!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.sheet-title,.alert-title) { font-size:18px!important; font-weight:650!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .alert-message { font-size:14px!important; line-height:1.7!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .alert-content { padding:24px 22px!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-group { border-radius:18px!important; background:#fff!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-row { min-height:54px; font-size:14px!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-value { font-size:12px; color:var(--secondary); }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .settings-label { margin-top:22px; margin-bottom:9px; font-size:12px!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.shop-product-card,.shop-inventory-row,.admin-inventory-row) { border-radius:18px!important; box-shadow:none!important; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.shop-inventory-action) { min-height:44px; font-size:13px; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] :is(.shop-inventory-copy small,.shop-section-head small) { font-size:12px; line-height:1.6; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-product-card { background:#fff; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-tabs { padding:4px; border-radius:14px; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-tab { min-height:36px; font-size:13px; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-featured-label { letter-spacing:0; }
-#pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .shop-featured-copy h3 { font-size:23px; }
-
-@media (prefers-reduced-motion:reduce) {
- #pointsApp .modal-layer.ui-themed.ui-surface[data-ui-theme="kitchen"] .ui-panel:not(.alert) { transition:none!important; }
-}
-
 /* App controls have one appearance across pages and metric themes. */
 #pointsApp .modal-layer[data-ui-theme="shared"] {
   --ink:#303039; --secondary:#73717b; --tertiary:#92909a;
@@ -504,49 +474,81 @@ html.world-metric-transition::view-transition-new(world-metric-wheel-secondary) 
   --ui-shadow:0 18px 48px rgba(34,32,47,.10),inset 0 1px 0 rgba(255,255,255,.65);
   --ui-ease:cubic-bezier(.18,.84,.24,1);
 }
-#pointsApp :is(.home,.family-page) :is(.topbar,.kitchen-header) {
+#pointsApp .home .topbar {
   min-height:52px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:#303039;
 }
-#pointsApp :is(.home,.family-page) .app-brand { display:flex; align-items:center; gap:10px; min-width:0; }
-#pointsApp :is(.home,.family-page) .app-brand-copy { min-width:0; }
-#pointsApp :is(.home,.family-page) .app-brand-title {
+#pointsApp .home .app-brand { display:flex; align-items:center; gap:10px; min-width:0; }
+#pointsApp .home .app-brand-copy { min-width:0; }
+#pointsApp .home .app-brand-title {
   margin:0; color:#303039; font-size:16px; font-weight:650; line-height:1.4; letter-spacing:-.02em;
 }
-#pointsApp :is(.home,.family-page) .app-brand-caption {
+#pointsApp .home .app-brand-caption {
   margin:2px 0 0; color:#73717b; font-size:10px; line-height:1.5; white-space:nowrap;
 }
-#pointsApp :is(.topbar,.kitchen-header) .icon-button {
+#pointsApp .topbar .icon-button {
   display:flex; align-items:center; justify-content:center; width:44px; height:44px;
   padding:0; flex:0 0 auto; border:0; border-radius:14px;
   color:#73717b; background:rgba(255,255,255,.65); box-shadow:none;
   -webkit-backdrop-filter:none; backdrop-filter:none;
 }
-#pointsApp :is(.topbar,.kitchen-header) .icon-button svg { width:21px; height:21px; stroke-width:1.65; }
-#pointsApp > #kitchenPage.family-page { background:transparent; padding:calc(var(--safe-top) + 16px) 24px 14px; }
-#pointsApp .family-page .kitchen-header { max-width:392px; margin:0 auto 10px; }
+#pointsApp .topbar .icon-button svg { width:21px; height:21px; stroke-width:1.65; }
+#pointsApp > .home { min-height:0; padding-bottom:calc(var(--safe-bottom) + 14px); }
+#pointsApp > .home .hero { min-height:0; max-height:100%; }
 #pointsApp > .home:has(> #metricSwitch) { grid-template-rows:auto 40px minmax(0,1fr) auto; row-gap:10px; }
 #pointsApp .home > #metricSwitch { margin:0; }
-#pointsApp > .app-nav {
-  background:rgba(248,248,250,.96); border-top:1px solid rgba(52,48,65,.07);
-  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
-}
-#pointsApp > .app-nav button { color:#92909a; gap:4px; font-size:11px; }
-#pointsApp > .app-nav button[aria-current="page"] { color:#806579; font-weight:650; }
-#pointsApp > .app-nav button svg { width:23px; height:23px; stroke-width:1.7; }
-#pointsApp > :is(.home,.family-page).page-entering { animation:points-page-enter .18s ease-out; }
+#pointsApp > .home.page-entering { animation:points-page-enter .18s ease-out; }
 @keyframes points-page-enter { from { opacity:.55; } to { opacity:1; } }
 @media(max-width:350px) {
-  #pointsApp > #kitchenPage.family-page { padding-left:20px; padding-right:20px; }
-  #pointsApp :is(.home,.family-page) .app-brand-title { font-size:14px; }
-  #pointsApp :is(.home,.family-page) .app-brand-caption { font-size:9px; }
+  #pointsApp .home .app-brand-title { font-size:14px; }
+  #pointsApp .home .app-brand-caption { font-size:9px; }
 }
 @media(max-height:700px) {
-  #pointsApp > #kitchenPage.family-page { padding-top:calc(var(--safe-top) + 8px); }
-  #pointsApp :is(.home,.family-page) :is(.topbar,.kitchen-header) { min-height:44px; }
+  #pointsApp .home .topbar { min-height:44px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  #pointsApp > :is(.home,.family-page).page-entering { animation:none; }
+  #pointsApp > .home.page-entering { animation:none; }
 }
-@media(prefers-reduced-transparency:reduce) {
-  #pointsApp > .app-nav { background:#f8f8fa; -webkit-backdrop-filter:none; backdrop-filter:none; }
+@media(max-height:700px) {
+  #pointsApp > .home .score-lens-wrap { width:clamp(110px,calc(100dvh - 420px - var(--safe-top) - var(--safe-bottom)),220px); }
+  #pointsApp > .home .score { font-size:clamp(52px,17vw,72px); }
+  #pointsApp > .home .reward-message { height:52px; min-height:52px; }
+  #pointsApp > .home .metric-switch { margin-bottom:8px; }
+  #pointsApp > .home .metric-action-slot { margin-top:10px; }
 }
+#pointsApp .overview-button { position:relative; touch-action:pan-y; overflow:hidden; transition:background .18s ease; }
+#pointsApp .home .overview-button:active { transform:none!important; }
+#pointsApp .overview-button > span:first-child { flex-shrink:0; transform:none; }
+.overview-swipe-hint { transform:translateX(var(--swipe-x,0px)); transition:transform .16s ease; margin-left:auto; margin-right:12px; font-size:10px; font-weight:450; color:#aaa4ae; }
+#pointsApp .overview-button.swipe-dragging .overview-swipe-hint { transition:none; }
+#pointsApp .overview-button.swipe-ready { background:var(--ui-wash)!important; }
+#pointsApp .overview-button.swipe-ready .overview-swipe-hint { color:var(--ui-accent); }
+@media(prefers-reduced-motion:reduce){#pointsApp .overview-swipe-hint{transition:none}}
+html.ios-pwa,html.ios-pwa body,html.ios-pwa #pointsApp{height:100vh;min-height:100vh;overflow:hidden}
+
+/* World-only additions use the existing alert and inventory controls. */
+#pointsApp :is(#starPieces,#wheelEnvelope,#playRecover)[hidden]{display:none!important}
+#pointsApp #wheelProbabilityLayer .alert-content{overflow:auto;min-height:0}
+#costForecast,#monthStats{font-size:11px;line-height:1.5;color:var(--secondary);margin:8px auto}
+#costForecast{display:flex;justify-content:space-around;gap:6px}
+#costForecast div,#monthStats{display:grid;gap:2px}
+#costForecast strong{color:var(--ui-accent);font-size:18px}
+#monthStats:empty{display:none}
+#pointsApp .play-steps{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ui-accent)}
+#pointsApp .play-steps button{border:0;border-radius:11px;width:32px;height:32px;background:var(--ui-wash);color:inherit;font-size:18px}
+#pointsApp .play-steps b{min-width:16px;text-align:center}
+#pointsApp .play-steps button:disabled,#pointsApp .wheel-tool-choice:disabled{opacity:.5}
+#pointsApp .letter-field{display:block;margin:14px 0 8px;font-size:12px;font-weight:600}
+#pointsApp #playLetter{resize:none;width:100%;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--ui-line);padding:10px;font:inherit;font-size:14px;color:var(--ink)}
+#pointsApp #sendLetter{margin-top:8px;width:100%}
+#pointsApp .play-letter{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:var(--secondary)}
+#pointsApp .play-note,#pointsApp .odds-info{font-size:11px;color:var(--secondary);margin-top:6px;line-height:1.5}
+#pointsApp .odds-info summary{cursor:pointer;line-height:32px}
+#pointsApp .odds-info span{display:inline-block;padding:4px 6px;background:var(--ui-wash);border-radius:10px;margin:3px}
+#pointsApp .envelopes,#pointsApp #starPieces{display:flex;gap:10px;justify-content:center;margin:10px 0}
+#pointsApp .envelopes button,#pointsApp #starPieces button{border:1px solid var(--ui-line);border-radius:15px;background:var(--ui-wash);color:var(--ui-accent);min-height:50px;min-width:50px;font-size:13px}
+#pointsApp .envelopes button{display:grid;place-items:center;flex:1;padding:6px}
+#pointsApp :is(.envelopes,#starPieces) svg{height:28px;width:28px}
+#pointsApp .envelopes button[aria-pressed=true],#pointsApp #starPieces .lit{background:var(--ui-accent);color:white}
+#pointsApp #wheelEnvelope{position:fixed;inset:0;z-index:200;display:grid;align-content:center;justify-items:center;gap:12px;background:var(--ui-glass);font-size:20px;color:var(--ui-accent)}
+#pointsApp #wheelEnvelope svg{width:96px;height:96px}
+@media(prefers-reduced-motion:no-preference){#pointsApp .coin-flip{animation:coin-reveal 1.5s ease}}

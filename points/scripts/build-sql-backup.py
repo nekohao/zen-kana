@@ -117,8 +117,12 @@ def relation_changes(base, data):
 def render_increment(data):
     base = increment_base(data)
     # Refuse unsupported changes rather than silently ship an incomplete/cumulative upgrade.
+    old_seeds = base.get('initialization_sql', [])
+    seeds = data.get('initialization_sql', [])
+    if seeds[:len(old_seeds)] != old_seeds or any(sql not in data['increment']['data_sql'] for sql in seeds[len(old_seeds):]):
+        raise ValueError('New initialization statements must also run in the current increment.')
     for key in set(base) | set(data):
-        if key not in ('functions', 'relations', 'sequences', 'increment') and base.get(key) != data.get(key):
+        if key not in ('functions', 'relations', 'sequences', 'increment', 'initialization_sql') and base.get(key) != data.get(key):
             raise ValueError('Review and extend the increment renderer for changed section: ' + key)
     relations = relation_changes(base, data)
     previous = {function_key(fn): fn for fn in base['functions']}
